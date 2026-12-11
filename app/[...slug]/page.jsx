@@ -1,25 +1,22 @@
-import { Fragment } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { Check, ChevronRight, Database, Globe2, MessageCircle, Plus, Sparkles, Users, Workflow } from 'lucide-react';
 import JsonLd from '../../components/JsonLd';
 import DemoVideo from '../../components/DemoVideo';
-import { Layout } from '../../components/SiteShell';
+import { External, Layout } from '../../components/SiteShell';
 import ContactForm from '../../components/ContactForm';
 import AuditRequestForm from '../../components/AuditRequestForm';
-import ServiceCardActions from '../../components/ServiceCardActions';
 import ServicesInPageNav from '../../components/ServicesInPageNav';
 import ServicesChooser from '../../components/ServicesChooser';
 import { AddOns, NotSureBlock, PackageCards, PackageComparison, PackageFaq, packageSteps, PricingNotes } from '../../components/Packages';
-import { AXIVY_LOCATION, AXIVY_PHONE, AXIVY_WHATSAPP, whatsappUrl } from '../../data/contact';
+import { WorkCard, caseLabel } from '../../components/WorkMocks';
+import { AXIVY_LOCATION, AXIVY_PHONE, whatsappUrl } from '../../data/contact';
 import { articles, businessSituations, caseDetails, cases, demoVideoUrl, serviceDetailExtras, services, solutionDetailExtras, solutions } from '../../data/content';
 import { DEFAULT_OG_IMAGE, SITE_URL } from '../../lib/site';
 import { packageFaqs, packages } from '../../data/packages';
 import { searchPages } from '../../data/searchPages';
 import Gallery from '../../components/media/Gallery';
-import { EnquiryJourneyDiagram, ServiceDiagram } from '../../components/media/Diagrams';
-
-const Arrow = () => <span aria-hidden>↗</span>;
 
 const insightMetaTitles = {
   'website-vs-whatsapp': 'Website and WhatsApp for Business',
@@ -205,22 +202,83 @@ function breadcrumbSchema(items) {
   };
 }
 
-function PageHero({ eyebrow, title, copy, breadcrumb }) {
-  return <section className="page-hero"><div className="shell">
-    {breadcrumb && <nav className="breadcrumbs" aria-label="Breadcrumb"><ol>
-      {breadcrumb.map((item, index) => <li key={`${item.label}-${index}`}>
-        {item.href ? <Link href={item.href}>{item.label}</Link> : <span aria-current="page">{item.label}</span>}
-      </li>)}
-    </ol></nav>}
-    <p className="eyebrow">{eyebrow}</p>
-    <h1>{title}</h1>
-    {copy && <p>{copy}</p>}
-  </div></section>;
+/* ------------------------------------------------------------ shared parts */
+
+const defaultMessage = "Hi Axivy, I'd like to discuss a business solution.";
+const serviceIcons = { 'website-development': Globe2, 'lead-management': Users, 'crm-systems': Database, 'whatsapp-systems': MessageCircle, 'business-automation': Workflow, 'ai-solutions': Sparkles };
+
+function Crumbs({ items }) {
+  return <nav className="crumbs" aria-label="Breadcrumb"><ol>
+    {items.map((item, index) => <li key={`${item.label}-${index}`}>{item.href ? <Link href={item.href}>{item.label}</Link> : <span aria-current="page">{item.label}</span>}</li>)}
+  </ol></nav>;
 }
+
+function PageHero({ title, copy, breadcrumb, actions, aside, label }) {
+  return <section className="inner-hero" data-hero>
+    <div className={`shell inner-hero-grid ${aside ? 'has-aside' : ''}`}>
+      <div>
+        {breadcrumb && <Crumbs items={breadcrumb} />}
+        {label}
+        <h1 className="t-h1 m-0 max-w-[18ch]">{title}</h1>
+        {copy && <p className="t-lead measure mt-5 mb-0">{copy}</p>}
+        {actions && <div className="cta-row">{actions}</div>}
+      </div>
+      {aside}
+    </div>
+  </section>;
+}
+
+function AuditActions({ hash = '/services#request-audit', message = defaultMessage }) {
+  return <>
+    <Link href={hash} className="btn btn-primary btn-lg">Get a free audit</Link>
+    <a href={whatsappUrl(message)} target="_blank" rel="noreferrer" className="btn btn-secondary btn-lg">Chat on WhatsApp <External /></a>
+  </>;
+}
+
+function Section({ id, title, intro, tone = '', children, tight = false }) {
+  const headingId = id ? `${id}-title` : undefined;
+  return <section id={id} className={`${tight ? 'band-tight' : 'band'} ${tone}`} aria-labelledby={title ? headingId : undefined}>
+    <div className="shell">
+      {title && <div className="section-intro"><h2 id={headingId} className="t-h2">{title}</h2>{intro && <p>{intro}</p>}</div>}
+      {children}
+    </div>
+  </section>;
+}
+
+function Faq({ items }) {
+  return <div className="faq">{items.map(([question, answer]) => <details key={question}><summary>{question}<Plus size={22} aria-hidden /></summary><p>{answer}</p></details>)}</div>;
+}
+
+function Checks({ items }) {
+  return <ul className="check-list">{items.map(item => <li key={item}><Check size={18} aria-hidden />{item}</li>)}</ul>;
+}
+
+function CtaBand({ title = 'Tell us how customers reach you today.', copy = 'We will send you a free one-page audit with what to fix first. No obligation.', message = defaultMessage, hash }) {
+  return <section className="band band-sage" aria-labelledby="cta-title">
+    <div className="shell final-cta">
+      <div><h2 id="cta-title" className="t-h2 m-0 max-w-[18ch]">{title}</h2><p className="t-lead measure mt-5 mb-0">{copy}</p></div>
+      <div className="cta-row"><AuditActions message={message} hash={hash} /></div>
+    </div>
+  </section>;
+}
+
+function Flow({ steps, label }) {
+  return <ol className="flow" aria-label={label}>{steps.map(step => <li key={step}>{step}</li>)}</ol>;
+}
+
+function RelatedList({ items }) {
+  return <ul className="related-list">{items.map(({ href, title, description }) => <li key={href}><Link href={href}><strong>{title}</strong>{description && <span>{description}</span>}</Link></li>)}</ul>;
+}
+
+function readMinutes({ answer, focus, closing, steps, checklist, faqs }) {
+  const words = [answer, focus, closing, ...steps.flatMap(([, copy]) => copy.split('\n\n')), ...checklist, ...faqs.flat()].join(' ').split(/\s+/).filter(Boolean).length;
+  return Math.max(3, Math.ceil(words / 220));
+}
+
+/* ------------------------------------------------------ SEO landing pages */
 
 function SearchLandingPage({ searchPage }) {
   const related = searchPage.related.map(slug => articles.find(article => article.slug === slug)).filter(Boolean);
-  const serviceSlug = searchPage.serviceSlug;
   const breadcrumb = [{ label: 'Home', href: '/' }, { label: searchPage.h1 }];
 
   return <>
@@ -231,227 +289,322 @@ function SearchLandingPage({ searchPage }) {
         { '@type': 'FAQPage', mainEntity: searchPage.faqs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
       ],
     }} />
-    <PageHero eyebrow="Practical guide" title={searchPage.h1} copy={searchPage.intro} breadcrumb={breadcrumb}/>
-    <section className="page-content" style={{ paddingBottom: 0 }}><div className="shell"><EnquiryJourneyDiagram /></div></section>
-    <article className="page-content"><div className="shell article-layout"><div className="article-main article-body">
-      <section><h2>Common challenges</h2><ul>{searchPage.problems.map(problem => <li key={problem}>{problem}</li>)}</ul></section>
-      <section><h2>What a useful setup can include</h2><ul>{searchPage.gets.map(item => <li key={item}>{item}</li>)}</ul></section>
-      <section><h2>What to consider</h2>{searchPage.details.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>
-      <section><h2>How it works</h2><ol>{searchPage.howItWorks.map(([heading, copy]) => <li key={heading}><h3>{heading}</h3><p>{copy}</p></li>)}</ol></section>
-      <section><h2>Frequently asked questions</h2>{searchPage.faqs.map(([question, answer]) => <div key={question}><h3>{question}</h3><p>{answer}</p></div>)}</section>
-      <section><h2>Choose a practical next step</h2><p>The {searchPage.package} package is a useful starting point when it fits your current workflow. We confirm the scope and fixed quote before work begins.</p><div className="hero-actions"><Link className="btn btn-primary" href={`/services#${searchPage.hash}`}>Explore {searchPage.package} <Arrow/></Link><Link className="btn btn-secondary" href={`/services/${serviceSlug}`}>Explore the related service <Arrow/></Link></div></section>
-    </div><aside className="article-aside"><div className="plain-card"><p className="eyebrow">Explore services</p><h2>Start with what your customers need.</h2><p>Compare packages or look at the service that supports this journey.</p><Link className="work-link" href="/services">View services <Arrow/></Link></div><div className="article-related"><h2>Related reading</h2>{related.map(article => <Link key={article.slug} href={`/insights/${article.slug}`}><span>{article.title}</span><p>{article.description}</p></Link>)}</div></aside></div></article>
+    <PageHero title={searchPage.h1} copy={searchPage.intro} breadcrumb={breadcrumb} actions={<AuditActions hash={`/services#${searchPage.hash}`} />} />
+    <section className="band-tight band-white" aria-label="How an enquiry moves"><div className="shell"><Flow label="How an enquiry moves" steps={['Website or WhatsApp', 'Saved in a sheet or CRM', 'Reminder to follow up', 'Booking']} /></div></section>
+    <article className="band"><div className="shell detail-grid">
+      <div className="prose">
+        <h2>Common problems</h2><ul>{searchPage.problems.map(problem => <li key={problem}>{problem}</li>)}</ul>
+        <h2>What a good setup includes</h2><ul>{searchPage.gets.map(item => <li key={item}>{item}</li>)}</ul>
+        <h2>What to think about</h2>{searchPage.details.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        <h2>How it works</h2><ol>{searchPage.howItWorks.map(([heading, copy]) => <li key={heading}><strong>{heading}.</strong> {copy}</li>)}</ol>
+        <h2>Questions</h2>{searchPage.faqs.map(([question, answer]) => <div key={question}><h3>{question}</h3><p>{answer}</p></div>)}
+      </div>
+      <aside className="detail-aside">
+        <div className="card"><h2 className="t-h3">A good place to start</h2><p>The {searchPage.package} package often fits this. We confirm the scope and a fixed price after a free audit.</p><p><Link className="text-link" href={`/services#package-${packages.find(pkg => pkg.label === searchPage.package)?.key || 'starter'}`}>See the {searchPage.package} package</Link></p><p><Link className="text-link" href={`/services/${searchPage.serviceSlug}`}>See the related service</Link></p></div>
+        {related.length > 0 && <div><h2 className="t-h3 mb-3">Related reading</h2><RelatedList items={related.map(article => ({ href: `/insights/${article.slug}`, title: article.title }))} /></div>}
+      </aside>
+    </div></article>
+    <CtaBand hash={`/services#${searchPage.hash}`} />
   </>;
 }
 
-function CardGrid({ items, compact = false }) {
-  if (compact) return <div className="services-tile-grid">{items.map(item => <Link href={`/services/${item.slug}`} className="services-tile" key={item.slug}><span>{item.icon}</span><div><small>{item.inPackages}</small><h3>{item.title}</h3><p>{item.description}</p><b>Learn more →</b></div></Link>)}</div>;
-  return <div className="service-offer-grid">{items.map((item, index) => <article className="service-offer-card" key={item.slug}>
-    <div className="service-offer-top"><ServiceCardActions service={item.title} number={String(index + 1).padStart(2, '0')} whatsappHref={whatsappUrl(`Hi Axivy, I'd like to discuss a ${item.title.toLowerCase()} project.`)} /><span className="service-offer-kicker">SERVICE {String(index + 1).padStart(2, '0')}</span></div>
-    <h2>{item.title}</h2>
-    <p className="service-offer-description">{item.description}</p>
-    <div className="service-offer-includes"><p>What’s included</p><ul className="service-included">{item.included.map(point => <li key={point}>{point}</li>)}</ul></div>
-    <div className="service-offer-bottom"><Link className="service-details-link" href={`/services/${item.slug}`}>Explore details <Arrow/></Link></div>
-  </article>)}</div>;
+/* ---------------------------------------------------------------- services */
+
+function ServiceTiles() {
+  return <div className="card-grid">{services.map(service => {
+    const Icon = serviceIcons[service.slug] || Globe2;
+    return <Link href={`/services/${service.slug}`} className="card link-card" key={service.slug}>
+      <span className="icon-chip"><Icon size={22} aria-hidden /></span>
+      <h3 className="t-h3">{service.title}</h3>
+      <p>{service.description}</p>
+      <p className="fine">{service.inPackages}</p>
+      <span className="more">More details</span>
+    </Link>;
+  })}</div>;
 }
 
 function ServicesPackagesPage() {
   const breadcrumb = [{ label: 'Home', href: '/' }, { label: 'Services' }];
-  const problems = [['Enquiries get answered late', 'When a message has no owner or next step, a customer can wait longer than expected.'], ['Details are scattered', 'Useful context can end up split between chats, forms, inboxes and notes.'], ['Follow-ups slip', 'Without a reminder or shared list, a promising enquiry can be hard to return to.'], ['You look smaller than you are', 'Clear pages and a consistent contact path help customers understand how to reach you.']];
-  return <><JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbSchema(breadcrumb), { '@type': 'FAQPage', mainEntity: packageFaqs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }, ...packages.map(pkg => ({ '@type': 'Service', name: pkg.name, provider: { '@id': `${SITE_URL}/#organization` }, areaServed: { '@type': 'Country', name: 'Qatar' }, offers: { '@type': 'Offer', priceCurrency: 'QAR', description: pkg.price } }))] }} />
-    <section className="services-hero"><div className="shell services-hero-grid"><div><nav className="breadcrumbs" aria-label="Breadcrumb"><ol>{breadcrumb.map((item, index) => <li key={index}>{item.href ? <Link href={item.href}>{item.label}</Link> : <span>{item.label}</span>}</li>)}</ol></nav><p className="eyebrow">Services · Doha, Qatar</p><h1>Simple packages that make sure every customer enquiry is answered.</h1><p>Pick a package, or start with a free audit and we will recommend the smallest one that solves your problem. Clear deliverables, fixed prices, no jargon.</p><div className="hero-actions"><Link className="btn btn-primary" href="#request-audit">Get a free audit <Arrow/></Link><a className="btn btn-secondary" href={whatsappUrl("Hi Axivy, I'd like to discuss a business solution.")} target="_blank" rel="noreferrer">Ask on WhatsApp <Arrow/></a></div></div><div className="services-price-summary">{packages.map(pkg => <a href={`#package-${pkg.key}`} key={pkg.key}><span>{pkg.name}</span><strong>{pkg.price}</strong><small>{pkg.tagline}</small></a>)}</div></div><p className="services-trust">Fixed price agreed upfront · Free audit · 50% to start</p></section><ServicesInPageNav/><ServicesChooser/>
-    <section className="services-familiar-strip"><div className="shell"><strong>If this sounds familiar:</strong>{problems.map(([title, text]) => <article key={title}><span>{title}</span><p>{text}</p></article>)}</div></section>
-    <section id="packages" className="page-content services-packages"><div className="shell"><div className="services-section-intro"><p className="eyebrow">Choose a starting point</p><p>Each package is designed around a clearer next step for your customer enquiries.</p></div><PackageCards/><PricingNotes/></div></section>
-    <section id="compare" className="page-content services-compare"><div className="shell"><p className="eyebrow">Compare packages</p><h2 className="section-heading">What each package includes.</h2><PackageComparison/></div></section>
-    <section id="addons" className="page-content services-addons"><div className="shell"><p className="eyebrow">Add-ons</p><h2 className="section-heading">Extra help where it fits.</h2><AddOns/></div></section>
-    <section id="how-it-works" className="page-content services-process"><div className="shell"><p className="eyebrow">How it works</p><h2 className="section-heading">A straightforward way to get started.</h2><ol className="plain-grid">{packageSteps.map(([title, text], index) => <li className="plain-card" key={title}><span className="service-number">{String(index + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{text}</p></li>)}</ol><p className="section-copy" style={{ marginTop: 18 }}>Pay 50% to start and 50% on delivery.</p></div></section>
-    <section className="page-content services-catalogue" style={{ paddingTop: 0 }}><div className="shell"><p className="eyebrow">What is inside the packages</p><h2 className="section-heading">Services combined around your enquiry journey.</h2><CardGrid items={services} compact/></div></section>
-    <section className="page-content services-guidance" style={{ paddingTop: 0 }}><div className="shell"><NotSureBlock/></div></section>
-    <section id="faq" className="page-content services-faq" style={{ paddingTop: 0 }}><div className="shell"><p className="eyebrow">Package questions</p><h2 className="section-heading">Useful answers before you choose.</h2><PackageFaq/></div></section>
-    <span id="audit-starter" /><span id="audit-growth" /><span id="audit-care" /><AuditRequestForm industry="Any other business" packageChoice title="Get your free audit and a fixed quote." />
+  return <>
+    <JsonLd data={{ '@context': 'https://schema.org', '@graph': [breadcrumbSchema(breadcrumb), { '@type': 'FAQPage', mainEntity: packageFaqs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }, ...packages.map(pkg => ({ '@type': 'Service', name: pkg.name, provider: { '@id': `${SITE_URL}/#organization` }, areaServed: { '@type': 'Country', name: 'Qatar' }, offers: { '@type': 'Offer', priceCurrency: 'QAR', description: pkg.price } }))] }} />
+    <PageHero title="Simple packages. Fixed prices." copy="Start with a free audit. We recommend the smallest package that solves your problem, and you get a fixed price in writing before we start." breadcrumb={breadcrumb} actions={<AuditActions hash="#request-audit" />} />
+    <ServicesInPageNav />
+    <Section id="packages" title="Which one fits you?" intro="Tap the one that sounds like you, or read all three below.">
+      <ServicesChooser />
+      <div className="mt-10"><PackageCards /></div>
+      <PricingNotes />
+    </Section>
+    <Section id="compare" tone="band-white" title="What each package includes"><PackageComparison /></Section>
+    <Section id="addons" title="Add-ons" intro="Extra help, added only where it fits your business."><AddOns /></Section>
+    <Section id="inside" tone="band-white" title="What is inside the packages" intro="Each service has its own page with more detail."><ServiceTiles /></Section>
+    <Section id="how-it-works" title="How it works">
+      <ol className="steps">{packageSteps.map(([title, text], index) => <li key={title}><span className="step-n">Step {index + 1}</span><h3 className="t-h3">{title}</h3><p>{text}</p></li>)}</ol>
+      <p className="mt-8 mb-0"><Link href="/process" className="text-link">See the full process</Link></p>
+    </Section>
+    <Section tight><NotSureBlock /></Section>
+    <Section id="faq" tone="band-white" title="Package questions"><PackageFaq /></Section>
+    <span id="audit-starter" /><span id="audit-growth" /><span id="audit-care" />
+    <AuditRequestForm industry="Any other business" packageChoice title="Get your free audit and a fixed quote" />
   </>;
 }
 
-function ServiceDetail({ service, index }) {
+function ServiceDetail({ service }) {
   const extra = serviceDetailExtras[service.slug];
-  const whatsappHref = whatsappUrl(`Hi Axivy, I'd like to discuss a ${service.title.toLowerCase()} project for my business.`);
+  const whatsappHref = `Hi Axivy, I'd like to discuss a ${service.title.toLowerCase()} project for my business.`;
   const serviceIntro = {
-    'website-development': ['Help more visitors contact you.', 'Build a clear website that explains what you do and makes it easy to send an enquiry.'],
-    'lead-management': ['Keep every enquiry in view.', 'Collect customer enquiries in one place so you can see who needs a reply.'],
+    'website-development': ['Help more visitors contact you.', 'A clear website that explains what you do and makes it easy to send an enquiry.'],
+    'lead-management': ['Keep every enquiry in view.', 'Collect customer enquiries in one place, so you can see who needs a reply.'],
     'crm-systems': ['Keep customer details in one place.', 'A CRM is a shared place for customer details, conversations and next steps.'],
     'whatsapp-systems': ['Make WhatsApp enquiries easier to manage.', 'Connect WhatsApp messages with the details and follow-up steps you need.'],
-    'business-automation': ['Spend less time on repeat admin.', 'Automation means making repeat steps happen automatically, such as copying enquiry details or sending a reminder.'],
-    'ai-solutions': ['Use AI for suitable repeat questions.', 'Use AI to handle approved common questions or collect basic details before a person takes over.'],
+    'business-automation': ['Spend less time on repeat admin.', 'Automation makes repeat steps happen on their own, such as copying enquiry details or sending a reminder.'],
+    'ai-solutions': ['Use AI for common questions.', 'AI can answer questions you have approved, or collect basic details before a person takes over.'],
   }[service.slug] || [service.title, service.description];
-  const breadcrumb = [
-    { label: 'Home', href: '/' },
-    { label: 'Services', href: '/services' },
-    { label: service.title },
-  ];
+  const breadcrumb = [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: service.title }];
   const relatedGuides = searchPages.filter(page => page.serviceSlug === service.slug);
+  const Icon = serviceIcons[service.slug] || Globe2;
   return <>
     <JsonLd data={{
       '@context': 'https://schema.org',
       '@graph': [
         breadcrumbSchema(breadcrumb),
-        {
-          '@type': 'Service',
-          name: service.title,
-          description: service.description,
-          serviceType: service.title,
-          url: `${SITE_URL}/services/${service.slug}`,
-          provider: { '@id': `${SITE_URL}/#organization` },
-          areaServed: { '@type': 'Country', name: 'Qatar' },
-        },
+        { '@type': 'Service', name: service.title, description: service.description, serviceType: service.title, url: `${SITE_URL}/services/${service.slug}`, provider: { '@id': `${SITE_URL}/#organization` }, areaServed: { '@type': 'Country', name: 'Qatar' } },
         { '@type': 'FAQPage', mainEntity: extra.faqs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
       ],
     }} />
-    <PageHero eyebrow={`Service ${String(index + 1).padStart(2, '0')}`} title={serviceIntro[0]} copy={serviceIntro[1]} breadcrumb={breadcrumb}/>
-    <section className="page-content" style={{ paddingBottom: 0 }}><div className="shell"><ServiceDiagram service={service.slug} /></div></section>
-    <section className="service-detail-overview"><div className="shell service-detail-overview-grid">
-      <div><p className="eyebrow">A practical solution</p><h2 className="section-heading">Built around what your business needs next.</h2><p className="service-detail-copy">{service.detail}</p></div>
-      <aside className="service-fit-card"><span className="service-fit-label">A good fit if</span><p>{service.idealFor}</p><a href="#included" className="work-link">See what’s included <span aria-hidden>↓</span></a></aside>
-    </div></section>
-    <section className="page-content service-deliverables" id="included"><div className="shell service-deliverables-grid">
-      <div><p className="eyebrow">Clear scope</p><h2 className="section-heading">What you can expect to receive.</h2><p className="section-copy">We confirm the exact scope together before work begins. A typical {service.title.toLowerCase()} engagement can include:</p></div>
-      <ol className="service-deliverable-list">{service.included.map((item, itemIndex) => <li key={item}><span>{String(itemIndex + 1).padStart(2, '0')}</span><p>{item}</p></li>)}</ol>
-    </div></section>
-    <section className="service-pricing-section"><div className="shell service-pricing-panel"><div><p className="eyebrow">How it fits our packages</p><h2>{service.inPackages}</h2><p>Choose a package for a clear starting point, then agree the final scope and fixed quote before work begins.</p></div><div className="service-pricing-actions"><Link className="btn btn-primary" href="/services">Compare packages <Arrow/></Link><a className="btn btn-secondary" href={whatsappHref} target="_blank" rel="noreferrer">Ask on WhatsApp <Arrow/></a></div></div></section>
-    {(service.screenshots?.length || service.videoUrl) && <section className="page-content"><div className="shell"><p className="eyebrow">See it in action</p><h2 className="section-heading">Optional examples from this workflow.</h2><Gallery items={service.screenshots} /><DemoVideo url={service.videoUrl} /></div></section>}
-    <section className="page-content"><div className="shell plain-grid"><article className="plain-card"><p className="eyebrow">Who this is for</p><h2>When this service is a useful next step.</h2><ul className="service-included">{extra.whoFor.map(item => <li key={item}>{item}</li>)}</ul></article><article className="plain-card"><p className="eyebrow">How it works</p><h2>A focused three-step approach.</h2><ol className="service-included">{extra.howItWorks.map((item, itemIndex) => <li key={item}>{`${itemIndex + 1}. ${item}`}</li>)}</ol></article><article className="plain-card"><p className="eyebrow">What we need from you</p><h2>Enough context to shape the right scope.</h2><ul className="service-included">{extra.needs.map(item => <li key={item}>{item}</li>)}</ul></article></div></section>
-    <section className="page-content" style={{ paddingTop: 0 }}><div className="shell"><p className="eyebrow">Related guide</p><h2 className="section-heading">A useful place to continue your research.</h2><Link className="work-link" href={extra.related}>{extra.relatedLabel} <Arrow/></Link></div></section>
-    <section className="page-content" style={{ paddingTop: 0 }}><div className="shell"><p className="eyebrow">Common questions</p><h2 className="section-heading">Before you decide.</h2><div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">{extra.faqs.map(([question, answer]) => <details key={question} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold marker:hidden"><span>{question}</span><span aria-hidden className="text-xl text-[var(--brand-green-dark)] group-open:rotate-45">+</span></summary><p className="pt-3 text-sm leading-7 text-[var(--muted)]">{answer}</p></details>)}</div></div></section>
-    <section className="service-next-step"><div className="shell service-next-step-inner"><div><p className="eyebrow">Start with a conversation</p><h2>Let’s scope the right next step.</h2><p>Tell us what you are trying to improve. We’ll discuss your workflow and help clarify a practical scope.</p></div><div className="service-next-step-actions"><a className="btn btn-primary" href={whatsappHref} target="_blank" rel="noreferrer">Discuss on WhatsApp <Arrow/></a><Link className="btn btn-secondary" href="/contact">Send an enquiry <Arrow/></Link></div></div></section>
-    {relatedGuides.length > 0 && <section className="page-content"><div className="shell"><p className="eyebrow">Practical guides</p><h2 className="section-heading">Read before choosing your next step.</h2><div className="plain-grid">{relatedGuides.map(guide => <Link className="plain-card" href={`/${guide.slug}`} key={guide.slug}><h3>{guide.h1}</h3><p>{guide.description}</p><span className="work-link">Read guide <Arrow/></span></Link>)}</div></div></section>}
+    <PageHero title={serviceIntro[0]} copy={serviceIntro[1]} breadcrumb={breadcrumb} label={<p className="kicker"><Icon size={18} aria-hidden />{service.title}</p>} actions={<AuditActions message={whatsappHref} />} />
+    <Section tone="band-white">
+      <div className="split">
+        <div className="prose"><h2 className="t-h2 mt-0">What it is</h2><p>{service.detail}</p></div>
+        <div className="card"><h3 className="t-h3">A good fit if</h3><p>{service.idealFor}</p></div>
+      </div>
+    </Section>
+    <Section id="included" title="What you get" intro="We agree the exact scope with you before work starts. It can include:">
+      <div className="card"><Checks items={service.included} /></div>
+      <div className="callout mt-6"><h3 className="t-h3">How it fits the packages</h3><p>{service.inPackages}</p><p><Link href="/services#compare" className="text-link">Compare packages</Link></p></div>
+    </Section>
+    {(service.screenshots?.length > 0 || service.videoUrl) && <Section title="Examples"><Gallery items={service.screenshots} /><DemoVideo url={service.videoUrl} /></Section>}
+    <Section tone="band-white">
+      <div className="card-grid">
+        <div className="card"><h2 className="t-h3">Who this is for</h2><Checks items={extra.whoFor} /></div>
+        <div className="card"><h2 className="t-h3">How it works</h2><ol className="num-list mt-4">{extra.howItWorks.map(item => <li key={item}><p className="mt-1">{item}</p></li>)}</ol></div>
+        <div className="card"><h2 className="t-h3">What we need from you</h2><Checks items={extra.needs} /></div>
+      </div>
+    </Section>
+    <Section title="Questions">
+      <Faq items={extra.faqs} />
+      <h3 className="t-h3 mt-10 mb-3">Read more</h3>
+      <RelatedList items={[{ href: extra.related, title: extra.relatedLabel }, ...relatedGuides.map(guide => ({ href: `/${guide.slug}`, title: guide.h1, description: guide.description }))]} />
+    </Section>
+    <CtaBand title="Want this for your business?" copy="Tell us what you want to fix. We will suggest a practical scope and a fixed price." message={whatsappHref} />
   </>;
 }
 
-function SolutionList() {
-  return <div className="plain-grid">{solutions.map((solution, index) => <Link className="plain-card solution-list-card" href={`/solutions/${solution.slug}`} key={solution.slug}>
-    <span className="service-number">{String(index + 1).padStart(2, '0')}</span>
-    <h2>{solution.name}</h2>
-    <p>{solution.summary}</p>
-    <span className="work-link">See how it works <span aria-hidden>→</span></span>
-  </Link>)}</div>;
-}
+/* ---------------------------------------------------------------- solutions */
 
-function SituationCards() {
-  return <div className="plain-grid">{businessSituations.map(({ situation, fix, href, link }) => <article className="plain-card" key={situation}>
-    <h2>{situation}</h2><p>{fix}</p><Link className="work-link" href={href}>{link} <Arrow/></Link>
-  </article>)}</div>;
-}
+const solutionTitles = {
+  automotive: 'auto workshops and car businesses',
+  'restaurants-cafes': 'restaurants and cafés',
+  'cleaning-maintenance': 'cleaning and maintenance companies',
+  'other-smes': 'any service business',
+};
 
-function WorkList() {
-  return <div className="plain-grid">{cases.map(([slug, name, category, status, description]) => <article className="plain-card" key={slug}><div className="work-meta"><span>{category}</span><span className="work-tag">{status}</span></div><h2>{name}</h2><p>{description}</p><Link className="work-link" href={`/case-studies/${slug}`}>View case study <Arrow/></Link></article>)}</div>;
-}
-
-function ProcessList() {
-  const steps = [
-    ['01', 'Discover', 'We begin with the day-to-day reality: how customers find you, where enquiries arrive and what your team has to do manually.', 'A clear view of the customer journey and the bottlenecks worth solving.', 'You share the current process, goals and the tools your team already uses.'],
-    ['02', 'Plan', 'We turn that understanding into a focused plan. We prioritise the improvements that will make the biggest practical difference first.', 'A simple scope, clear priorities and a shared idea of what success looks like.', 'You review the approach before any build work begins.'],
-    ['03', 'Build', 'We design and develop the website, workflow or system around the agreed process—keeping the experience clear for both your team and customers.', 'A tailored solution that fits the way your business actually operates.', 'You see progress at meaningful checkpoints and can give feedback early.'],
-    ['04', 'Connect', 'Where it helps, we connect the points of the journey: lead capture, CRM, WhatsApp, bookings and the internal notifications your team relies on.', 'Fewer handoffs, less duplicate work and better visibility across the journey.', 'You confirm the people, information and tools that should work together.'],
-    ['05', 'Launch', 'Before going live, we test the key customer paths, refine the details and make sure the handover feels straightforward for your team.', 'A ready-to-use system with a clear next step for every important journey.', 'You receive a practical walkthrough of the finished setup.'],
-    ['06', 'Improve', 'Once the system is in real use, we look at what is working, what customers are doing and where small adjustments can have a useful impact.', 'A system that can keep getting more useful as your business grows.', 'You can bring new needs and improvement ideas as they emerge.'],
-  ];
+function SolutionsPage() {
+  const breadcrumb = [{ label: 'Home', href: '/' }, { label: 'Solutions' }];
   return <>
-    <div className="process-page-intro"><p>Every project is tailored, but the working relationship stays simple: understand the problem, build the right next step, then improve it with real use.</p><span>From first conversation to ongoing improvement</span></div>
-    <section className="process-expectations"><div><p className="eyebrow">Before we start</p><h2>What we need from you.</h2></div><div className="process-expectations-list"><p><span>01</span>Your logo and photos</p><p><span>02</span>A list of your services</p><p><span>03</span>Access to your existing accounts, if you have them</p></div></section>
-    <div className="process-journey" aria-label="Axivy project process">{steps.map(([number, title, copy, outcome, involvement]) => <article className="process-journey-step" key={number}>
-      <div className="process-journey-marker"><span>{number}</span><i aria-hidden>↓</i></div>
-      <div className="process-journey-main"><p className="eyebrow">{title}</p><h2>{title}</h2><p>{copy}</p></div>
-      <div className="process-journey-detail"><p><strong>You get</strong>{outcome}</p><p><strong>Your part</strong>{involvement}</p></div>
-    </article>)}</div>
-    <section className="process-expectations"><div><p className="eyebrow">What to expect</p><h2>Clear communication, thoughtful scope and practical progress.</h2></div><div className="process-expectations-list"><p><span>01</span>No unnecessary complexity</p><p><span>02</span>Feedback at the moments that matter</p><p><span>03</span>A solution your team can actually use</p></div></section>
-    <section className="process-expectations"><div><p className="eyebrow">How payment works</p><h2>Agree the price before work begins.</h2></div><div className="process-expectations-list"><p><span>01</span>Fixed price agreed first</p><p><span>02</span>50% to start, 50% on delivery</p><p><span>03</span>Domain, hosting and paid software fees are paid directly by you</p></div></section>
-    <div className="process-page-cta"><div><p className="eyebrow">Start with your workflow</p><h2>Tell us what you want to make easier.</h2></div><Link className="btn btn-primary" href="/contact">Start a conversation <Arrow/></Link></div>
+    <PageHero title="Solutions for any business" copy="Start with the problem you want to fix. Each one links to the service that helps." breadcrumb={breadcrumb} actions={<AuditActions />} />
+    <Section tone="band-white" title="Does this sound like you?">
+      <ul className="row-list">{businessSituations.map(({ situation, fix, href }) => <li key={situation}><Link href={href} className="row-link"><div><strong>{situation}</strong><span>{fix}</span></div><ChevronRight size={22} aria-hidden /></Link></li>)}</ul>
+    </Section>
+    <Section title="By type of business" intro="The same tools, set up for how your kind of business works.">
+      <div className="card-grid">{solutions.map(solution => <Link className="card link-card" href={`/solutions/${solution.slug}`} key={solution.slug}>
+        <h3 className="t-h3">{solution.name}</h3><p>{solution.summary}</p><span className="more">See how it works</span>
+      </Link>)}</div>
+    </Section>
+    <CtaBand />
   </>;
 }
 
-function AboutContent() {
-  return <div className="about-page">
-    <section className="about-intro-grid">
-      <div className="about-photo-wrap"><Image src="/images/munir-uddin-mahbub.jpeg" alt="Munir Uddin Mahbub, founder of Axivy" width={1101} height={1448} sizes="(max-width: 820px) 500px, 400px" priority /><span>Founder-led, practical by design</span></div>
-      <div className="about-intro-copy"><p className="eyebrow">The person behind Axivy</p><h2>Make your day-to-day work easier.</h2><p>Axivy is led by Munir Uddin Mahbub, a full-stack developer who helps businesses make their websites and customer enquiries easier to manage.</p><p>We start with where customers contact you, which tasks take up time and where details get missed.</p><div className="about-founder-signoff"><strong>Munir Uddin Mahbub</strong><span>Founder &amp; Full-Stack Developer</span></div></div>
-    </section>
-    <section className="about-principles"><div><p className="eyebrow">How we think</p><h2>Make things clear for your customers and easier for you to run.</h2></div><div className="about-principles-list"><article><span>01</span><div><h3>Start with what happens now</h3><p>We look at the path from the first enquiry to the next follow-up before suggesting a tool.</p></div></article><article><span>02</span><div><h3>Build what helps</h3><p>A website, automation or connection should save time or make the next step clearer.</p></div></article><article><span>03</span><div><h3>Keep track of the next step</h3><p>You should be able to see who needs a reply, what has happened and what comes next.</p></div></article></div></section>
-    <section className="about-statement"><p>“The goal is not more technology. It is a better way to serve customers and run the business.”</p><span>Axivy · Doha, Qatar</span></section>
-    <section className="about-close"><div><p className="eyebrow">Let’s make work easier</p><h2>Tell us where your current process feels difficult.</h2></div><Link className="btn btn-primary" href="/contact">Start a conversation <Arrow/></Link></section>
-  </div>;
+function SolutionDetail({ solution }) {
+  const extra = solutionDetailExtras[solution.slug];
+  const message = `Hi Axivy, I'd like to discuss a solution for my ${solution.name.toLowerCase()} business.`;
+  const breadcrumb = [{ label: 'Home', href: '/' }, { label: 'Solutions', href: '/solutions' }, { label: solution.name }];
+  const audience = solutionTitles[solution.slug] || solution.name.toLowerCase();
+  return <>
+    <JsonLd data={{
+      '@context': 'https://schema.org',
+      '@graph': [
+        breadcrumbSchema(breadcrumb),
+        { '@type': 'Service', name: `${solution.name} solutions`, description: solution.summary, serviceType: `${solution.name} digital systems`, url: `${SITE_URL}/solutions/${solution.slug}`, provider: { '@id': `${SITE_URL}/#organization` }, areaServed: { '@type': 'Country', name: 'Qatar' } },
+        { '@type': 'FAQPage', mainEntity: extra.faqs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+      ],
+    }} />
+    <PageHero title={`Enquiry systems for ${audience}`} copy={solution.summary} breadcrumb={breadcrumb} actions={<AuditActions hash="#request-audit" message={message} />} />
+    <Section tone="band-white">
+      <div className="split">
+        <h2 className="t-h2 m-0 max-w-[14ch]">The problem</h2>
+        <div className="t-lead measure stack"><p>{solution.problem}</p></div>
+      </div>
+    </Section>
+    <Section title="What we build" intro="Only the parts you need, set up around how you already work.">
+      <div className="card"><Checks items={solution.whatWeBuild} /></div>
+    </Section>
+    <Section tone="band-white">
+      <div className="card-grid">
+        <div className="card"><h2 className="t-h3">What this gives you</h2><Checks items={solution.benefits} /></div>
+        <div className="card"><h2 className="t-h3">Where things go wrong</h2><Checks items={extra.commonSituations} /></div>
+        <div className="card"><h2 className="t-h3">Why Axivy</h2><p>{solution.whyAxivy}</p><p>{extra.help}</p></div>
+      </div>
+    </Section>
+    <Section title="Questions"><Faq items={extra.faqs} /></Section>
+    <AuditRequestForm industry={solution.name} />
+  </>;
+}
+
+/* --------------------------------------------------------------------- work */
+
+function WorkPage() {
+  const breadcrumb = [{ label: 'Home', href: '/' }, { label: 'Work' }];
+  return <>
+    <PageHero title="Our work" copy="One store we run ourselves, and concepts that show what we can build for you. Each one is clearly labelled." breadcrumb={breadcrumb} />
+    <DemoVideo url={demoVideoUrl} />
+    <Section tight>
+      <div className="work-grid work-grid-all">{cases.map(([slug, name, , status, description], index) => <WorkCard key={slug} feature={index === 0} slug={slug} status={status} title={name} copy={description} headingLevel={2} />)}</div>
+      <div className="callout mt-10"><h2 className="t-h3">Try the live demo</h2><p>Type a sample enquiry and watch it move through a simple follow-up system. Nothing you type is sent.</p><div className="cta-row"><Link href="/demo" className="btn btn-dark">Open the demo</Link></div></div>
+    </Section>
+    <CtaBand />
+  </>;
 }
 
 function CaseDetail({ item }) {
   const [slug, name, category, status, description, journey = []] = item;
   const details = caseDetails[slug] || {};
-  const breadcrumb = [
-    { label: 'Home', href: '/' },
-    { label: 'Work', href: '/case-studies' },
-    { label: name },
-  ];
+  const breadcrumb = [{ label: 'Home', href: '/' }, { label: 'Work', href: '/case-studies' }, { label: name }];
   const related = cases.filter(entry => entry[0] !== slug).slice(0, 2);
+  const label = caseLabel(slug, status);
+  const statusText = label.own ? 'Our own store, where we test our systems first' : 'Concept, not a client project';
 
   return <>
     <JsonLd data={{
       '@context': 'https://schema.org',
       '@graph': [
         breadcrumbSchema(breadcrumb),
-        {
-          '@type': 'CreativeWork',
-          name,
-          description,
-          url: `${SITE_URL}/case-studies/${slug}`,
-          creator: { '@id': `${SITE_URL}/#organization` },
-          about: category,
-          genre: status,
-        },
+        { '@type': 'CreativeWork', name, description, url: `${SITE_URL}/case-studies/${slug}`, creator: { '@id': `${SITE_URL}/#organization` }, about: category, genre: status },
       ],
     }} />
-    <PageHero eyebrow={status} title={name} copy={description} breadcrumb={breadcrumb}/>
-    <section className="page-content"><div className="shell case-study-grid">
-      <article>
-        <p className="eyebrow">The challenge</p>
-        <h2 className="section-heading">{details.heading || 'A clear customer journey from first interest to next step.'}</h2>
-        <p className="section-copy">{details.challenge || 'The project focuses on practical customer touchpoints and systems that support the way a business works. No unverified results or performance claims are included.'}</p>
-        <div className="feature-path" style={{ marginTop: 26 }}>{journey.map((step, index) => <Fragment key={step}>{index > 0 && <i aria-hidden="true">→</i>}<span>{step}</span></Fragment>)}</div>
-
-        {details.approach?.length > 0 && <div className="case-study-block">
-          <h3>How we approached it</h3>
-          <ol className="case-study-list case-study-list-numbered">{details.approach.map((point, index) => <li key={point}><span>{String(index + 1).padStart(2, '0')}</span><p>{point}</p></li>)}</ol>
-        </div>}
-
-        {details.built?.length > 0 && <div className="case-study-block">
-          <h3>What the system covers</h3>
-          <ul className="case-study-list">{details.built.map(point => <li key={point}>{point}</li>)}</ul>
-        </div>}
-
-        {details.screenshots?.length > 0 && <div className="case-study-block">
-          <h3>Screenshots</h3>
-          {/* Add screenshot files under public/images/cases/ and reference each as { path: '/images/cases/file.png', alt: 'Description' } in data/content.js. */}
-          <div className="grid gap-4 sm:grid-cols-2">{details.screenshots.map(({ path, alt }) => <Image key={path} src={path} alt={alt} width={1200} height={675} className="h-auto w-full rounded-xl border border-[var(--line)]" sizes="(max-width: 640px) calc(100vw - 2rem), 50vw" />)}</div>
-        </div>}
-
-        {details.focus && <blockquote className="case-study-quote">{details.focus}</blockquote>}
-      </article>
-
-      <aside className="case-study-aside">
-        <div className="plain-card">
-          <span className="service-number">PROJECT DETAILS</span>
-          <dl className="case-facts">
-            <div><dt>Category</dt><dd>{category}</dd></div>
-            <div><dt>Status</dt><dd>{status}</dd></div>
+    <PageHero title={name} copy={description} breadcrumb={breadcrumb} label={<span className={`label ${label.own ? 'label-own' : 'label-concept'}`}>{label.text}</span>} />
+    {journey.length > 0 && <section className="band-tight band-white" aria-label="Customer journey"><div className="shell"><Flow label={`${name} customer journey`} steps={journey} /></div></section>}
+    <section className="band"><div className="shell detail-grid">
+      <div className="prose">
+        <h2 className="mt-0">{details.heading || 'A clear path from first interest to the next step.'}</h2>
+        <p>{details.challenge || 'This page describes the scope and approach. It makes no claims about results.'}</p>
+        {details.approach?.length > 0 && <><h2>How we approached it</h2><ol>{details.approach.map(point => <li key={point}>{point}</li>)}</ol></>}
+        {details.built?.length > 0 && <><h2>What it covers</h2><ul>{details.built.map(point => <li key={point}>{point}</li>)}</ul></>}
+        {details.screenshots?.length > 0 && <><h2>Screenshots</h2>
+          {/* Add files under public/images/cases/ and list them as { path, alt } in data/content.js. */}
+          <div className="media-gallery">{details.screenshots.map(({ path, alt }) => <div className="browser-frame" key={path}><Image src={path} alt={alt} width={1200} height={675} className="media-figure-image" sizes="(max-width: 960px) 100vw, 640px" /></div>)}</div>
+        </>}
+        {details.focus && <blockquote>{details.focus}</blockquote>}
+      </div>
+      <aside className="detail-aside">
+        <div className="card">
+          <dl className="facts">
+            <div><dt>Type</dt><dd>{category}</dd></div>
+            <div><dt>Status</dt><dd>{statusText}</dd></div>
             {details.timeframe && <div><dt>Timeframe</dt><dd>{details.timeframe}</dd></div>}
             {details.role && <div><dt>Focus</dt><dd>{details.role}</dd></div>}
           </dl>
+          <p className="fine mt-4">{details.note || 'This page describes scope and approach. It does not claim results we cannot show.'}</p>
         </div>
-        <div className="case-note"><strong>Project note</strong><p>{details.note || 'This page describes project scope and approach. It does not claim unverified performance results.'}</p></div>
-        <Link className="btn btn-primary" href="/contact">Discuss a similar project <Arrow/></Link>
+        <Link className="btn btn-primary" href="/services#request-audit">Get a free audit</Link>
       </aside>
     </div></section>
+    <Section tone="band-white" title="More work">
+      <div className="work-grid work-grid-pair">{related.map(([relatedSlug, relatedName, , relatedStatus, relatedDescription]) => <WorkCard key={relatedSlug} slug={relatedSlug} status={relatedStatus} title={relatedName} copy={relatedDescription} />)}</div>
+      <p className="mt-8 mb-0"><Link className="text-link" href="/case-studies">See all work</Link></p>
+    </Section>
+  </>;
+}
 
-    <section className="case-study-next"><div className="shell">
-      <div className="case-study-next-head"><div><p className="eyebrow">More work</p><h2>See how another journey fits together.</h2></div><Link className="work-link" href="/case-studies">View all work <span aria-hidden>→</span></Link></div>
-      <div className="plain-grid">{related.map(([relatedSlug, relatedName, relatedCategory, relatedStatus, relatedDescription]) => <article className="plain-card" key={relatedSlug}><div className="work-meta"><span>{relatedCategory}</span><span className="work-tag">{relatedStatus}</span></div><h2>{relatedName}</h2><p>{relatedDescription}</p><Link className="work-link" href={`/case-studies/${relatedSlug}`}>View case study <Arrow/></Link></article>)}</div>
-    </div></section>
+/* ------------------------------------------------------------------ process */
+
+const processSteps = [
+  ['Free audit', 'We look at how customers reach you today, where enquiries arrive and what your team does by hand.', 'A one-page note with what to fix first.', 'Tell us how you work now and which tools you use.'],
+  ['Proposal', 'We turn the audit into a short plan with a fixed price.', 'A one-page proposal with the scope, timeline and price.', 'Read it and say yes before any work starts.'],
+  ['Build', 'We build the website and connect the parts that help: enquiry form, sheet or CRM, WhatsApp and reminders. This typically takes 1 to 2 weeks after we have your content.', 'Progress checks, so you can give feedback early.', 'Send your logo, photos and list of services, and give feedback.'],
+  ['Handover and support', 'We test every customer path, walk you through the setup and stay available for questions. After launch, we look at what customers do and improve it.', 'A walkthrough of the finished setup.', 'Bring new needs or ideas when they come up.'],
+];
+
+function ProcessPage() {
+  const breadcrumb = [{ label: 'Home', href: '/' }, { label: 'Process' }];
+  return <>
+    <PageHero title="How we work, step by step" copy="Four steps from the first chat to support after launch. You always know the price and what happens next." breadcrumb={breadcrumb} actions={<AuditActions />} />
+    <Section tone="band-white">
+      <ol className="num-list process-list">{processSteps.map(([title, copy, get, part]) => <li key={title}>
+        <div><h2 className="t-h3">{title}</h2><p>{copy}</p>
+          <dl className="process-facts"><div><dt>You get</dt><dd>{get}</dd></div><div><dt>Your part</dt><dd>{part}</dd></div></dl>
+        </div>
+      </li>)}</ol>
+    </Section>
+    <Section>
+      <div className="card-grid">
+        <div className="card"><h2 className="t-h3">What we need from you</h2><Checks items={['Your logo and photos', 'A list of your services', 'Access to your existing accounts, if you have them']} /></div>
+        <div className="card"><h2 className="t-h3">How payment works</h2><Checks items={['A fixed price, agreed first', '50% to start, 50% when we deliver', 'Domain, hosting and paid software are paid by you, directly to those providers']} /></div>
+        <div className="card"><h2 className="t-h3">What to expect</h2><Checks items={['Plain language, no jargon', 'Feedback at the moments that matter', 'A setup your team can actually use']} /></div>
+      </div>
+    </Section>
+    <CtaBand />
+  </>;
+}
+
+/* -------------------------------------------------------------------- about */
+
+function AboutPage() {
+  const breadcrumb = [{ label: 'Home', href: '/' }, { label: 'About' }];
+  return <>
+    <PageHero title="Founder-led, based in Doha" copy="Axivy is run by Munir Uddin Mahbub. We build websites and enquiry systems that small businesses can actually use." breadcrumb={breadcrumb}
+      aside={<div className="about-photo justify-self-center"><Image src="/images/munir-uddin-mahbub.jpeg" alt="Munir Uddin Mahbub, founder of Axivy" width={1101} height={1448} sizes="(max-width: 960px) 80vw, 352px" priority /></div>} />
+    <Section tone="band-white">
+      <div className="split">
+        <h2 className="t-h2 m-0 max-w-[14ch]">The person behind Axivy</h2>
+        <div className="t-lead measure stack">
+          <p>Munir Uddin Mahbub is a full-stack developer based in Doha. He helps businesses make their websites and customer enquiries easier to manage.</p>
+          <p>He also runs Gari Qatar, a car accessories store, where new systems are tested first.</p>
+          <p>Every project starts the same way: where do customers contact you, which tasks take up time, and where do details get missed?</p>
+          <p className="founder-name">Munir Uddin Mahbub<span className="founder-role block">Founder and full-stack developer</span></p>
+        </div>
+      </div>
+    </Section>
+    <Section title="How we think">
+      <div className="card-grid">
+        <div className="card"><h3 className="t-h3">Start with what happens now</h3><p>We look at the path from the first enquiry to the next follow-up before we suggest any tool.</p></div>
+        <div className="card"><h3 className="t-h3">Build what helps</h3><p>A website, automation or connection should save time or make the next step clearer.</p></div>
+        <div className="card"><h3 className="t-h3">Keep track of the next step</h3><p>You should always see who needs a reply, what has happened and what comes next.</p></div>
+      </div>
+    </Section>
+    <Section tone="band-white"><p className="quote">The goal is not more technology. It is a better way to serve customers and run the business.</p></Section>
+    <CtaBand title="Tell us where your work feels hard." message="Hi Munir, I'd like to talk about my business." />
+  </>;
+}
+
+/* ----------------------------------------------------------------- insights */
+
+function formatDate(date, month = 'long') {
+  return date ? new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month, year: 'numeric' }) : null;
+}
+
+function InsightsPage() {
+  const breadcrumb = [{ label: 'Home', href: '/' }, { label: 'Insights' }];
+  return <>
+    <PageHero title="Practical guides" copy="Plain answers about websites, WhatsApp, CRM and automation for small businesses." breadcrumb={breadcrumb} />
+    <Section tight>
+      <div className="card-grid">{articles.map(article => <Link key={article.slug} href={`/insights/${article.slug}`} className="card link-card">
+        <p className="meta m-0">{article.date && <time dateTime={article.date}>{formatDate(article.date, 'short')}</time>}<span>{readMinutes(article)} min read</span></p>
+        <h2 className="t-h3">{article.title}</h2><p>{article.description}</p><span className="more">Read the guide</span>
+      </Link>)}</div>
+      <h2 className="t-h3 mt-12 mb-3">Guides for Qatar</h2>
+      <RelatedList items={searchPages.map(page => ({ href: `/${page.slug}`, title: page.h1, description: page.description }))} />
+    </Section>
+    <CtaBand />
   </>;
 }
 
@@ -459,127 +612,57 @@ function InsightDetail({ article }) {
   const { slug, title, description, answer, focus, steps, checklist, faqs: articleFaqs, closing, date, landing, related: relatedSlugs } = article;
   const related = relatedSlugs.map(relatedSlug => articles.find(entry => entry.slug === relatedSlug)).filter(Boolean);
   const relatedGuides = searchPages.filter(page => page.related.includes(slug));
-  const published = date ? new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
-  const articleWords = [answer, focus, closing, ...steps.flatMap(([, copy]) => copy.split('\n\n')), ...checklist, ...articleFaqs.flat()].join(' ').split(/\s+/).filter(Boolean).length;
-  const readMinutes = Math.max(3, Math.ceil(articleWords / 220));
-  const breadcrumb = [
-    { label: 'Home', href: '/' },
-    { label: 'Insights', href: '/insights' },
-    { label: title },
-  ];
+  const breadcrumb = [{ label: 'Home', href: '/' }, { label: 'Insights', href: '/insights' }, { label: title }];
 
   return <>
     <JsonLd data={{
       '@context': 'https://schema.org',
       '@graph': [
         breadcrumbSchema(breadcrumb),
-        {
-          '@type': 'Article',
-          headline: title,
-          description,
-          datePublished: date,
-          dateModified: date,
-          articleSection: 'Business systems',
-          author: { '@type': 'Person', name: 'Munir Uddin Mahbub', url: `${SITE_URL}/about` },
-          publisher: { '@id': `${SITE_URL}/#organization` },
-          image: [`${SITE_URL}/og-image.png`],
-          mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/insights/${slug}` },
-        },
-        {
-          '@type': 'FAQPage',
-          mainEntity: articleFaqs.map(([question, acceptedAnswer]) => ({
-            '@type': 'Question',
-            name: question,
-            acceptedAnswer: { '@type': 'Answer', text: acceptedAnswer },
-          })),
-        },
+        { '@type': 'Article', headline: title, description, datePublished: date, dateModified: date, articleSection: 'Business systems', author: { '@type': 'Person', name: 'Munir Uddin Mahbub', url: `${SITE_URL}/about` }, publisher: { '@id': `${SITE_URL}/#organization` }, image: [`${SITE_URL}/og-image.png`], mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/insights/${slug}` } },
+        { '@type': 'FAQPage', mainEntity: articleFaqs.map(([question, acceptedAnswer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: acceptedAnswer } })) },
       ],
     }} />
-    <PageHero eyebrow="Axivy insights" title={title} copy={description} breadcrumb={breadcrumb}/><section className="page-content" style={{ paddingBottom: 0 }}><div className="shell"><EnquiryJourneyDiagram /></div></section>
-    <article className="page-content"><div className="shell">
-      <div className="article-layout">
-        <div className="article-main">
-          <div className="article-meta">
-            <span>By Munir Uddin Mahbub</span>
-            {published && <><span aria-hidden>·</span><time dateTime={date}>{published}</time></>}
-            <span aria-hidden>·</span>
-            <span>{readMinutes} min read</span>
-          </div>
-          <div className="article-body">
-            <p className="article-direct-answer"><strong>Short answer:</strong> {answer}</p>
-            <p>{focus}</p>
-            {steps.map(([heading, copy]) => <section key={heading}><h2>{heading}</h2>{copy.split('\n\n').map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>)}
-            <section><h2>Quick checklist</h2><ul>{checklist.map(item => <li key={item}>{item}</li>)}</ul></section>
-            <section><h2>Frequently asked questions</h2>{articleFaqs.map(([question, response]) => <div key={question}><h3>{question}</h3><p>{response}</p></div>)}</section>
-            <section><h2>Put the plan into practice</h2>{closing.split('\n\n').map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>
-          </div>
-          <div className="article-cta">
-            <p>Want a practical view of the next step for your business?</p>
-            <div><Link className="btn btn-primary" href="/contact">Request a free audit <Arrow/></Link><Link className="btn btn-secondary" href={landing[0]}>Explore {landing[1]} <span aria-hidden>→</span></Link></div>
-          </div>
-          {relatedGuides.length > 0 && <section className="article-related"><h2>Related guides</h2>{relatedGuides.map(guide => <Link key={guide.slug} href={`/${guide.slug}`}><span>{guide.h1}</span><p>{guide.description}</p></Link>)}</section>}
+    <PageHero title={title} copy={description} breadcrumb={breadcrumb} />
+    <article className="band band-white"><div className="shell detail-grid">
+      <div>
+        <p className="meta"><span>By Munir Uddin Mahbub</span>{date && <time dateTime={date}>{formatDate(date)}</time>}<span>{readMinutes(article)} min read</span></p>
+        <div className="prose">
+          <p className="answer"><strong>Short answer:</strong> {answer}</p>
+          <p>{focus}</p>
+          {steps.map(([heading, copy]) => <section key={heading}><h2>{heading}</h2>{copy.split('\n\n').map(paragraph => <p key={paragraph} className="mt-4">{paragraph}</p>)}</section>)}
+          <h2>Quick checklist</h2><ul>{checklist.map(item => <li key={item}>{item}</li>)}</ul>
+          <h2>Questions</h2>{articleFaqs.map(([question, response]) => <div key={question}><h3>{question}</h3><p className="mt-2">{response}</p></div>)}
+          <h2>Put it into practice</h2>{closing.split('\n\n').map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         </div>
-        <aside className="article-aside">
-          <div className="plain-card">
-            <p className="eyebrow">Put this into practice</p>
-            <h3>Start with one clear customer journey.</h3>
-            <p>Map where enquiries arrive, who owns the next step and what information gets lost. That is usually enough to identify the most useful place to improve.</p>
-            <Link className="work-link" href="/contact">Talk through your workflow <Arrow/></Link>
-          </div>
-          <div className="article-related">
-            <h2>Related reading</h2>
-            {related.map(({ slug: relatedSlug, title: relatedTitle, description: relatedDescription }) => <Link key={relatedSlug} href={`/insights/${relatedSlug}`}>
-              <span>{relatedTitle}</span>
-              <p>{relatedDescription}</p>
-            </Link>)}
-          </div>
-        </aside>
       </div>
+      <aside className="detail-aside">
+        <div className="card"><h2 className="t-h3">Want a second opinion?</h2><p>We look at how enquiries reach you today and send one page with what to fix first. Free, with no obligation.</p><div className="mt-4 grid gap-2"><Link className="btn btn-primary" href="/services#request-audit">Get a free audit</Link><Link className="text-link" href={landing[0]}>About {landing[1]}</Link></div></div>
+        {related.length > 0 && <div><h2 className="t-h3 mb-3">Related reading</h2><RelatedList items={related.map(entry => ({ href: `/insights/${entry.slug}`, title: entry.title }))} /></div>}
+        {relatedGuides.length > 0 && <div><h2 className="t-h3 mb-3">Guides for Qatar</h2><RelatedList items={relatedGuides.map(guide => ({ href: `/${guide.slug}`, title: guide.h1 }))} /></div>}
+      </aside>
     </div></article>
   </>;
 }
 
-function SolutionDetail({ solution }) {
-  const extra = solutionDetailExtras[solution.slug];
-  const message = `Hi Axivy, I'd like to discuss a solution for my ${solution.name.toLowerCase()} business.`;
-  const breadcrumb = [
-    { label: 'Home', href: '/' },
-    { label: 'Solutions', href: '/solutions' },
-    { label: solution.name },
-  ];
-  return <>
-    <JsonLd data={{
-      '@context': 'https://schema.org',
-      '@graph': [
-        breadcrumbSchema(breadcrumb),
-        {
-          '@type': 'Service',
-          name: `${solution.name} solutions`,
-          description: solution.summary,
-          serviceType: `${solution.name} digital systems`,
-          url: `${SITE_URL}/solutions/${solution.slug}`,
-          provider: { '@id': `${SITE_URL}/#organization` },
-          areaServed: { '@type': 'Country', name: 'Qatar' },
-        },
-        { '@type': 'FAQPage', mainEntity: extra.faqs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
-      ],
-    }} />
-    <PageHero eyebrow="Solutions" title="Make your customer enquiries easier to manage." copy={`See practical ways to handle enquiries, bookings and customer details for your ${solution.name.toLowerCase()} business.`} breadcrumb={breadcrumb}/>
-    <section className="solution-quick-start"><div className="shell solution-quick-start-inner"><p>Not sure which system is right for you?</p><div><a className="work-link" href="#request-audit">Start with a free workflow audit <Arrow/></a><a className="work-link" href={whatsappUrl(message)} target="_blank" rel="noreferrer">Ask a question on WhatsApp <Arrow/></a></div></div></section>
-    <section className="page-content solution-story"><div className="shell">
-      <div className="solution-problem"><div><p className="eyebrow">The challenge</p><h2 className="section-heading">Your customer journey should not depend on memory.</h2></div><p className="solution-problem-copy">{solution.problem}</p></div>
-      <div className="solution-build-section"><div className="solution-build-heading"><span>01</span><div><p className="eyebrow">What we build</p><h2 className="section-heading">A system shaped around the way you already work.</h2></div></div><ol className="solution-build-list">{solution.whatWeBuild.map((item, index) => <li key={item}><span>{String(index + 1).padStart(2, '0')}</span><p>{item}</p></li>)}</ol></div>
-    </div></section>
-    <section className="solution-why"><div className="shell solution-why-grid"><div><p className="eyebrow">Why Axivy</p><h2>Founder-led work, shaped around your business.</h2></div><p>{solution.whyAxivy}</p></div></section>
-    <section className="page-content solution-outcomes"><div className="shell"><p className="eyebrow">What this gives you</p><div className="solution-outcomes-grid">{solution.benefits.map((benefit, index) => <div key={benefit}><span>{String(index + 1).padStart(2, '0')}</span><p>{benefit}</p></div>)}</div></div></section>
-    <section className="page-content"><div className="shell plain-grid"><article className="plain-card"><p className="eyebrow">Common situations</p><h2>Places where the journey can become unclear.</h2><ul className="service-included">{extra.commonSituations.map(item => <li key={item}>{item}</li>)}</ul></article><article className="plain-card"><p className="eyebrow">How Axivy can help</p><h2>Start with the real workflow.</h2><p>{extra.help}</p></article><article className="plain-card"><p className="eyebrow">A sensible first step</p><h2>Begin with a free audit.</h2><p>Share how enquiries, bookings or customer details move through the business today. The audit gives you a one-page suggestion for the first practical improvement, with no obligation.</p><a className="work-link" href="#request-audit">Request a free audit <Arrow/></a></article></div></section>
-    <section className="page-content" style={{ paddingTop: 0 }}><div className="shell"><p className="eyebrow">Common questions</p><h2 className="section-heading">Before you choose a direction.</h2><div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">{extra.faqs.map(([question, answer]) => <details key={question} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold marker:hidden"><span>{question}</span><span aria-hidden className="text-xl text-[var(--brand-green-dark)] group-open:rotate-45">+</span></summary><p className="pt-3 text-sm leading-7 text-[var(--muted)]">{answer}</p></details>)}</div></div></section>
-    <AuditRequestForm industry={solution.name}/>
-  </>;
-}
+/* ------------------------------------------------------------ contact, legal */
 
 function ContactPage() {
-  return <><PageHero eyebrow="Get in touch" title="Let's Talk About Your Business" copy="Tell us what you are trying to improve, automate or build. We'll help you identify a practical solution."/><section className="page-content"><div className="shell form-layout"><aside><p className="eyebrow">Talk with Axivy</p><h2 className="section-heading">A direct conversation is a good place to start.</h2><div className="contact-detail"><strong>WhatsApp</strong><p><a href={AXIVY_WHATSAPP}>{AXIVY_PHONE}</a></p><a className="btn btn-primary" style={{marginTop:13}} href={whatsappUrl("Hi Axivy, I'd like to discuss a business solution.")} target="_blank" rel="noreferrer">Chat on WhatsApp <Arrow/></a></div><div className="contact-detail"><strong>Location</strong><p>{AXIVY_LOCATION}</p></div><div className="contact-detail"><strong>What happens next</strong><ol className="contact-next"><li>We review the details you share.</li><li>We ask any useful questions about your workflow.</li><li>We suggest a practical next step, with no obligation.</li></ol></div></aside><ContactForm/></div></section></> ;
+  const breadcrumb = [{ label: 'Home', href: '/' }, { label: 'Contact' }];
+  return <>
+    <PageHero title="Talk to us about your business" copy="Tell us what you want to fix. We reply with a practical next step, with no obligation." breadcrumb={breadcrumb} />
+    <section className="band band-white"><div className="shell audit-layout">
+      <div>
+        <h2 className="t-h2">The fastest way is WhatsApp</h2>
+        <p className="t-lead">Message us on {AXIVY_PHONE}. Or send the form and we will get back to you.</p>
+        <div className="cta-row"><a className="btn btn-primary btn-lg" href={whatsappUrl(defaultMessage)} target="_blank" rel="noreferrer">Chat on WhatsApp <External /></a></div>
+        <dl className="facts mt-10"><div><dt>Location</dt><dd>{AXIVY_LOCATION}</dd></div><div><dt>WhatsApp</dt><dd>{AXIVY_PHONE}</dd></div></dl>
+        <h3 className="t-h3 mt-10 mb-4">What happens next</h3>
+        <ol className="num-list">{['We read what you send.', 'We ask any useful questions about how you work.', 'We suggest a practical next step, with no obligation.'].map(step => <li key={step}><p className="mt-1">{step}</p></li>)}</ol>
+      </div>
+      <ContactForm />
+    </div></section>
+  </>;
 }
 
 function LegalPage({ type }) {
@@ -608,49 +691,40 @@ function LegalPage({ type }) {
       ['Changes and governing law', 'We may update these terms as the website or services change. These terms are governed by the laws of Qatar. Questions about them can be sent to Axivy through WhatsApp.'],
     ],
   };
+  const breadcrumb = [{ label: 'Home', href: '/' }, { label: privacy ? 'Privacy' : 'Terms' }];
 
-  return <><PageHero eyebrow="Legal" title={privacy ? 'Privacy Policy' : 'Terms of Use'} copy={`Last updated: 31 October 2026`}/><section className="page-content"><div className="shell"><article className="legal-content"><p className="section-copy legal-intro">{content.intro}</p>{content.sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}<div className="legal-contact"><h2>Contact</h2><p>For questions about this policy or these terms, contact Axivy in Doha, Qatar through WhatsApp at <a href={AXIVY_WHATSAPP}>{AXIVY_PHONE}</a>.</p></div></article></div></section></> ;
+  return <>
+    <PageHero title={privacy ? 'Privacy Policy' : 'Terms of Use'} copy="Last updated: 31 October 2026" breadcrumb={breadcrumb} />
+    <section className="band band-white"><div className="shell"><article className="prose">
+      <p className="t-lead">{content.intro}</p>
+      {content.sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p className="mt-3">{body}</p></section>)}
+      <h2>Contact</h2><p>For questions about this policy or these terms, contact Axivy in Doha, Qatar on WhatsApp at <a href={whatsappUrl('Hi Axivy, I have a question about your privacy policy or terms.')} target="_blank" rel="noreferrer">{AXIVY_PHONE}&nbsp;<External /></a>.</p>
+    </article></div></section>
+  </>;
 }
+
+/* ---------------------------------------------------------------- the route */
 
 export default async function Page({ params }) {
   const { slug = [] } = await params;
   const resolved = resolvePage(slug);
-  let content;
-
-  if (resolved.kind === 'service-detail') {
-    const { service, index } = resolved.data;
-    content = <ServiceDetail service={service} index={index}/>;
-  } else if (resolved.kind === 'solution-detail') {
-    content = <SolutionDetail solution={resolved.data.solution}/>;
-  } else if (resolved.kind === 'case-detail') {
-    content = <CaseDetail item={resolved.data.item}/>;
-  } else if (resolved.kind === 'insight-detail') {
-    content = <InsightDetail article={resolved.data.article}/>;
-  } else if (resolved.kind === 'search-landing') {
-    content = <SearchLandingPage searchPage={resolved.data.searchPage}/>;
-  } else if (resolved.kind === 'services') {
-    content = <ServicesPackagesPage/>;
-  } else if (resolved.kind === 'solutions') {
-    content = <><PageHero eyebrow="Solutions" title="Solutions for any business" copy="Start with the customer or admin problem you want to make easier."/><section className="page-content"><div className="shell"><SituationCards/><p className="section-copy" style={{ marginTop: 24 }}>Works for any business that gets enquiries, for example workshops, cafés, cleaning companies, shops and service providers.</p></div></section><section className="page-content" style={{ paddingTop: 0 }}><div className="shell"><p className="eyebrow">Examples</p><h2 className="section-heading">Examples for specific types of business.</h2><p className="section-copy">These pages show how the same services can fit different businesses.</p><SolutionList/></div></section></>;
-  } else if (resolved.kind === 'case-studies') {
-    content = <><PageHero eyebrow="Selected work" title="Work with a practical point of view." copy="Real projects are labelled clearly. Concepts show possible workflows without making business claims."/><DemoVideo url={demoVideoUrl}/><section className="page-content"><div className="shell"><WorkList/></div></section></>;
-  } else if (resolved.kind === 'process') {
-    content = <><PageHero eyebrow="Our process" title="A clear path from idea to launch." copy="Thoughtful discovery, clear scope and a practical focus through each step."/><section className="page-content"><div className="shell"><ProcessList/></div></section></>;
-  } else if (resolved.kind === 'about') {
-    content = <><PageHero eyebrow="About Axivy" title="Building practical technology for real businesses." copy="Axivy focuses on useful digital systems for businesses in Qatar and beyond."/><section className="page-content"><div className="shell"><AboutContent/></div></section></>;
-  } else if (resolved.kind === 'insights') {
-    content = <><PageHero eyebrow="Insights" title="Ideas for better business systems." copy="Useful perspectives on websites, customer management and automation."/><section className="page-content"><div className="shell insight-grid">{articles.map(({ slug: slugValue, title, description, answer, focus, closing, steps, checklist, faqs: articleFaqs, date }) => {
-      const published = date ? new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
-      const wordCount = [answer, focus, closing, ...steps.flatMap(([, copy]) => copy.split('\n\n')), ...checklist, ...articleFaqs.flat()].join(' ').split(/\s+/).filter(Boolean).length;
-      return <Link key={slugValue} href={`/insights/${slugValue}`} className="insight-card"><span className="insight-category">Business systems</span><h2 className="insight-title">{title}</h2><p className="insight-description">{description}</p><span className="insight-meta">{published ? <time dateTime={date}>{published}</time> : 'Practical guide'}<span aria-hidden>·</span>{Math.max(3, Math.ceil(wordCount / 220))} min read</span><span className="insight-read">Read insight <span aria-hidden>→</span></span></Link>;
-    })}</div></section></>;
-  } else if (resolved.kind === 'contact') {
-    content = <ContactPage/>;
-  } else if (resolved.kind === 'privacy' || resolved.kind === 'terms') {
-    content = <LegalPage type={resolved.kind}/>;
-  } else {
-    notFound();
-  }
-
-  return <Layout>{content}</Layout>;
+  const views = {
+    'service-detail': () => <ServiceDetail service={resolved.data?.service} />,
+    'solution-detail': () => <SolutionDetail solution={resolved.data?.solution} />,
+    'case-detail': () => <CaseDetail item={resolved.data?.item} />,
+    'insight-detail': () => <InsightDetail article={resolved.data?.article} />,
+    'search-landing': () => <SearchLandingPage searchPage={resolved.data?.searchPage} />,
+    services: () => <ServicesPackagesPage />,
+    solutions: () => <SolutionsPage />,
+    'case-studies': () => <WorkPage />,
+    process: () => <ProcessPage />,
+    about: () => <AboutPage />,
+    insights: () => <InsightsPage />,
+    contact: () => <ContactPage />,
+    privacy: () => <LegalPage type="privacy" />,
+    terms: () => <LegalPage type="terms" />,
+  };
+  const view = views[resolved.kind];
+  if (!view) notFound();
+  return <Layout>{view()}</Layout>;
 }

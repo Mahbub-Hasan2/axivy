@@ -23,19 +23,14 @@ export const metadata = {
 
 export default function NotFound() {
   return <Layout>
-    <section className="page-hero">
+    <section className="inner-hero band" data-hero>
       <div className="shell">
-        <p className="eyebrow">404</p>
-        <h1>This page is not here.</h1>
-        <p>The link may be out of date, or the page may have moved. Use the links below to find what you need.</p>
-      </div>
-    </section>
-    <section className="page-content">
-      <div className="shell">
-        <div className="flex flex-wrap items-center gap-3">
-          <Link className="btn btn-primary" href="/">Back to Axivy <span aria-hidden>↗</span></Link>
-          <Link className="btn btn-secondary" href="/services">Explore services <span aria-hidden>→</span></Link>
-          <Link className="btn btn-secondary" href="/contact">Contact us <span aria-hidden>→</span></Link>
+        <h1 className="t-h1 m-0 max-w-[14ch]">This page is not here.</h1>
+        <p className="t-lead measure mt-5">The link may be old, or the page has moved. These pages are a good place to start:</p>
+        <div className="cta-row">
+          <Link className="btn btn-primary btn-lg" href="/">Go to the homepage</Link>
+          <Link className="btn btn-secondary btn-lg" href="/services">See packages and prices</Link>
+          <Link className="btn btn-secondary btn-lg" href="/contact">Contact us</Link>
         </div>
       </div>
     </section>

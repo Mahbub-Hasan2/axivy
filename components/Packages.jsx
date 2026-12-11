@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { addOns, packageFaqs, packages } from '../data/packages';
 import { whatsappUrl } from '../data/contact';
-import { Check, CircleDollarSign, HandCoins, Landmark } from 'lucide-react';
+import { Check, CircleDollarSign, HandCoins, Landmark, Plus } from 'lucide-react';
 
 /** "from QAR 2,500" -> ['from', 'QAR 2,500']. Presentation only; the number comes straight from data/packages.js. */
 function splitPrice(price) {
@@ -52,12 +52,34 @@ export function PricingNotes() {
   return <ul className="notes">{notes.map(([Icon, text]) => <li key={text}><Icon size={20} aria-hidden /><span>{text}</span></li>)}</ul>;
 }
 
-export function PackageComparison() { const rows = [['Website (1 to 5 pages)', '✓','✓','–'], ['WhatsApp button with ready-written message','✓','✓','–'], ['Enquiries saved to Google Sheet','✓','✓','–'], ['Email alert for every enquiry','✓','✓','–'], ['Basic SEO and Search Console setup','✓','✓','–'], ['HubSpot CRM setup','–','✓','–'], ['Follow-up reminders','–','✓','–'], ['Booking or appointment form','–','✓','–'], ['Monthly summary or report','–','✓','✓'], ['Updates, upkeep and support','–','–','✓']]; return <div className="package-comparison overflow-x-auto"><table className="w-full min-w-[640px] border-collapse text-left text-sm"><caption className="sr-only">Package comparison</caption><thead><tr className="border-b border-[var(--line)]"><th scope="col" className="p-3">Included</th>{packages.map(pkg => <th scope="col" className="p-3" key={pkg.key}>{pkg.name}<span className="block font-normal text-[var(--muted)]">{pkg.price}</span></th>)}</tr></thead><tbody>{rows.map(([feature, ...marks]) => <tr className="border-b border-[var(--line)]" key={feature}><th scope="row" className="p-3 font-medium">{feature}</th>{marks.map((mark, index) => <td key={`${feature}-${index}`} className="p-3 text-center" aria-label={mark === '✓' ? 'Included' : 'Not included'}>{mark}</td>)}</tr>)}</tbody></table></div>; }
+export function PackageComparison() {
+  const rows = [['Website (1 to 5 pages)', 1, 1, 0], ['WhatsApp button with a ready-written message', 1, 1, 0], ['Enquiries saved to a Google Sheet', 1, 1, 0], ['Email alert for every enquiry', 1, 1, 0], ['Basic SEO and Search Console setup', 1, 1, 0], ['HubSpot CRM setup', 0, 1, 0], ['Follow-up reminders', 0, 1, 0], ['Booking or appointment form', 0, 1, 0], ['Monthly summary or report', 0, 1, 1], ['Updates, upkeep and support', 0, 0, 1]];
+  return <div className="table-wrap"><table>
+    <caption className="sr-only">What each package includes</caption>
+    <thead><tr><th scope="col">Included</th>{packages.map(pkg => <th scope="col" key={pkg.key}>{pkg.name}<small>{pkg.price}</small></th>)}</tr></thead>
+    <tbody>{rows.map(([feature, ...marks]) => <tr key={feature}><th scope="row">{feature}</th>{marks.map((mark, index) => <td key={`${feature}-${index}`}>{mark ? <span className="mark-yes"><Check size={16} strokeWidth={3} aria-hidden /><span className="sr-only">Included</span></span> : <span className="mark-no"><span aria-hidden>–</span><span className="sr-only">Not included</span></span>}</td>)}</tr>)}</tbody>
+  </table></div>;
+}
 
-export function AddOns() { return <div className="grid gap-4 md:grid-cols-2">{addOns.map(item => <article className="rounded-2xl border border-[var(--line)] bg-white p-6" key={item.name}><p className="text-sm font-bold text-[var(--brand-green-dark)]">{item.price}</p><h3 className="mt-2 text-xl font-semibold">{item.name}</h3><p className="mt-3 text-sm leading-6 text-[var(--muted)]"><strong className="text-[var(--ink)]">Problem:</strong> {item.problem}</p><p className="mt-3 text-sm leading-6 text-[var(--muted)]">{item.copy}</p></article>)}</div>; }
+export function AddOns() {
+  return <div className="card-grid">{addOns.map(item => <article className="card" key={item.name}>
+    <h3 className="t-h3">{item.name}</h3>
+    <p className="pkg-price" style={{ fontSize: '1.75rem' }}><small>{splitPrice(item.price)[0]}</small>{splitPrice(item.price)[1]}</p>
+    <p className="mt-4"><strong>The problem:</strong> {item.problem}</p>
+    <p>{item.copy}</p>
+  </article>)}</div>;
+}
 
-export function PackageFaq() { return <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">{packageFaqs.map(([q, a]) => <details className="group py-5" key={q}><summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold marker:hidden"><span>{q}</span><span aria-hidden className="text-xl text-[var(--brand-green-dark)] group-open:rotate-45">+</span></summary><p className="pt-3 text-sm leading-7 text-[var(--muted)]">{a}</p></details>)}</div>; }
+export function PackageFaq() {
+  return <div className="faq">{packageFaqs.map(([q, a]) => <details key={q}><summary>{q}<Plus size={22} aria-hidden /></summary><p>{a}</p></details>)}</div>;
+}
 
-export function NotSureBlock() { return <section className="rounded-2xl bg-[var(--dark)] p-7 text-white"><h2 className="text-2xl font-semibold">Not sure which one fits?</h2><p className="mt-3 max-w-3xl leading-7 text-white/80">Tell us how enquiries reach you today. We will recommend the smallest package that solves your problem, and tell you honestly if you do not need one yet. The audit is free, with no obligation.</p><div className="mt-5 flex flex-wrap gap-3"><Link className="btn btn-primary" href="/services#request-audit">Get my free audit</Link><a className="btn btn-secondary" href={whatsappUrl("Hi Axivy, I'd like to ask which package fits my business.")} target="_blank" rel="noreferrer">Ask on WhatsApp</a></div></section>; }
+export function NotSureBlock() {
+  return <div className="callout">
+    <h2 className="t-h2">Not sure which one fits?</h2>
+    <p className="t-lead">Tell us how enquiries reach you today. We will recommend the smallest package that solves your problem, and tell you honestly if you do not need one yet. The audit is free.</p>
+    <div className="cta-row"><Link className="btn btn-primary btn-lg" href="/services#request-audit">Get a free audit</Link><a className="btn btn-secondary btn-lg" href={whatsappUrl("Hi Axivy, I'd like to ask which package fits my business.")} target="_blank" rel="noreferrer">Ask on WhatsApp <span aria-hidden>↗</span></a></div>
+  </div>;
+}
 
-export const packageSteps = [['Free audit', 'We review how enquiries reach you and suggest what to fix first.'], ['Proposal', 'You get a clear one-page proposal with a fixed price.'], ['Build', 'We build it, typically within 1 to 2 weeks of receiving your content.'], ['Handover and support', 'We walk you through it and stay available for questions.']];
+export const packageSteps = [['Free audit', 'We look at how enquiries reach you and tell you what to fix first.'], ['Proposal', 'You get a clear one-page proposal with a fixed price.'], ['Build', 'We build it, typically within 1 to 2 weeks of getting your content.'], ['Handover and support', 'We walk you through it and stay available for questions.']];

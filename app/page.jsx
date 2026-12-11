@@ -1,7 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Car, Check, ChevronRight, Lightbulb, MessageCircle, Plus, Search, Sparkles, SprayCan } from 'lucide-react';
+import { Check, ChevronRight, Plus } from 'lucide-react';
 import JsonLd from '../components/JsonLd';
+import { WorkCard } from '../components/WorkMocks';
 import { HeroSlip, Journey } from '../components/HomeExperience';
 import { PackageCards, packageSteps, PricingNotes } from '../components/Packages';
 import { External, Layout } from '../components/SiteShell';
@@ -52,38 +53,6 @@ function SectionHead({ id, title, children }) {
     <h2 id={id} className="t-h2 m-0 max-w-[16ch]">{title}</h2>
     {children && <div className="t-lead measure m-0">{children}</div>}
   </div>;
-}
-
-function StoreMock() {
-  const products = [['Floor mats', Car], ['LED lights', Lightbulb], ['Car care', SprayCan], ['Seat covers', Sparkles]];
-  return <div className="mock mock-phone" aria-hidden>
-    <div className="mock-bar"><span>Gari Qatar</span><Search size={14} /></div>
-    <div className="mock-search">Search accessories</div>
-    <div className="mock-products">{products.map(([name, Icon]) => <div key={name} className="mock-product"><div className="mock-product-img"><Icon size={24} strokeWidth={1.6} /></div><b>{name}</b><span className="mock-wa"><MessageCircle size={11} /> Order on WhatsApp</span></div>)}</div>
-  </div>;
-}
-
-function SiteMock() {
-  return <div className="mock" aria-hidden>
-    <div className="mock-bar"><span>Sahara</span><span style={{ fontWeight: 600 }}>Contact</span></div>
-    <div className="mock-site-hero" style={{ marginTop: '.6rem' }}><b>Clear services. One easy way to ask.</b><span>Send an enquiry</span></div>
-    <div className="mock-site-row"><i /><i /><i /></div>
-  </div>;
-}
-
-function BoardMock() {
-  const columns = [['New', ['Camry: AC check', 'Patrol: brakes']], ['In the bay', ['Prado: service']], ['Ready', ['Accent: tyres']]];
-  return <div className="mock" aria-hidden>
-    <div className="mock-bar"><span>Workshop jobs</span><span style={{ fontWeight: 600 }}>Today</span></div>
-    <div className="mock-board">{columns.map(([name, jobs]) => <div key={name} className="mock-col"><b>{name}</b>{jobs.map(job => <span key={job} className={`mock-job ${name === 'Ready' ? 'is-ready' : ''}`}>{job}</span>)}</div>)}</div>
-  </div>;
-}
-
-function WorkCard({ slug, feature = false, label, own = false, title, copy, visual, more }) {
-  return <Link href={`/case-studies/${slug}`} className={`work-card ${feature ? 'work-feature' : ''}`}>
-    <div className="work-visual"><span className={`label ${own ? 'label-own' : 'label-concept'}`}>{label}</span>{visual}</div>
-    <div className="work-body"><h3 className="t-h3">{title}</h3><p>{copy}</p><span className="more">{more}</span></div>
-  </Link>;
 }
 
 export default function Home() {
@@ -153,9 +122,9 @@ export default function Home() {
           <p className="m-0">One store we run ourselves, and two concepts that show what we can build for you.</p>
         </SectionHead>
         <div className="work-grid">
-          {hasCase('gari-qatar') && <WorkCard feature own slug="gari-qatar" label="Our own store" title="Gari Qatar" copy="Our car accessories store, where we test our systems first. Customers browse products and order on WhatsApp." visual={<StoreMock />} more="See how it works" />}
-          {hasCase('sahara') && <WorkCard slug="sahara" label="Concept" title="Sahara" copy="A website concept: clear services and one easy way to send an enquiry." visual={<SiteMock />} more="See the concept" />}
-          {hasCase('auto-workshop-system') && <WorkCard slug="auto-workshop-system" label="Concept" title="Auto Workshop System" copy="A concept for tracking bookings, cars and follow-ups in a workshop." visual={<BoardMock />} more="See the concept" />}
+          {hasCase('gari-qatar') && <WorkCard feature slug="gari-qatar" status="Our own store" title="Gari Qatar" copy="Our car accessories store, where we test our systems first. Customers browse products and order on WhatsApp." />}
+          {hasCase('sahara') && <WorkCard slug="sahara" status="Concept" title="Sahara" copy="A website concept: clear services and one easy way to send an enquiry." />}
+          {hasCase('auto-workshop-system') && <WorkCard slug="auto-workshop-system" status="Concept" title="Auto Workshop System" copy="A concept for tracking bookings, cars and follow-ups in a workshop." />}
         </div>
         <p className="mt-8 mb-0 flex flex-wrap gap-x-8 gap-y-2"><Link href="/case-studies" className="text-link">See all work</Link><Link href="/demo" className="text-link">Try the live demo</Link></p>
       </div>
@@ -167,7 +136,7 @@ export default function Home() {
         <div className="founder-photo"><Image src="/images/munir-uddin-mahbub.jpeg" alt="Munir Uddin Mahbub, founder of Axivy" width={1101} height={1448} sizes="(max-width: 860px) 90vw, 320px" /></div>
         <div>
           <h2 id="founder-title" className="t-h2 m-0">Who&apos;s behind Axivy</h2>
-          <div className="t-lead measure flow mt-6">
+          <div className="t-lead measure stack mt-6">
             <p>I&apos;m Munir Uddin Mahbub, a full-stack developer based in Doha.</p>
             <p>I also run Gari Qatar, a car accessories store. So I deal with the same WhatsApp enquiries you do, and I test every system there first.</p>
             <p>You talk to me directly, from the free audit to the handover.</p>

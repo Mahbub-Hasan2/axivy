@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Check } from 'lucide-react';
 import { whatsappUrl } from '../data/contact';
 
 const defaultEnquiry = 'Hi, I would like to know more about your services.';
@@ -44,36 +45,42 @@ export default function InteractiveDemo() {
     setRunning(false);
   };
 
-  return <div className="overflow-hidden">
-    <section className="page-hero"><div className="shell">
-      <p className="eyebrow">Interactive demo</p>
-      <h1>See how an enquiry system works</h1>
-      <p>Try a sample enquiry and watch the example move through a simple follow-up process.</p>
+  return <>
+    <section className="inner-hero" data-hero><div className="shell">
+      <span className="label label-concept mb-4">Example</span>
+      <h1 className="t-h1 m-0 max-w-[16ch]">See how an enquiry system works</h1>
+      <p className="t-lead measure mt-5 mb-0">Type a sample enquiry and watch it move through a simple follow-up system.</p>
     </div></section>
-    <section className="page-content"><div className="shell max-w-4xl">
-      <div className="rounded-xl border border-[var(--brand-green)] bg-[var(--sage)] px-4 py-3 text-sm font-semibold text-[var(--ink)]" role="note">Interactive example. Nothing you type is sent or stored.</div>
-      <form className="mt-6 rounded-2xl border border-[var(--line)] bg-white p-5 sm:p-7" onSubmit={sendSample}>
-        <label htmlFor="sample-enquiry" className="block text-sm font-bold text-[var(--ink)]">Sample enquiry</label>
-        <textarea id="sample-enquiry" value={enquiry} onChange={event => setEnquiry(event.target.value)} rows={4} className="mt-3 w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3 text-sm leading-6 text-[var(--ink)]" />
-        <div className="mt-4 flex flex-wrap gap-3"><button className="btn btn-primary" type="submit" disabled={!enquiry.trim() || running}>Send sample enquiry <span aria-hidden>→</span></button><button className="btn btn-secondary" type="button" onClick={reset}>Reset</button></div>
-      </form>
-      <div className="mt-8" aria-live="polite" aria-atomic="true">
+    <section className="band band-white"><div className="shell demo-grid">
+      <div>
+        <p className="status" role="note">This is an example. Nothing you type is sent or stored.</p>
+        <form className="form mt-6" onSubmit={sendSample}>
+          <label className="span-two" htmlFor="sample-enquiry">Sample enquiry
+            <textarea id="sample-enquiry" value={enquiry} onChange={event => setEnquiry(event.target.value)} rows={4} />
+          </label>
+          <div className="span-two form-actions"><button className="btn btn-primary btn-lg" type="submit" disabled={!enquiry.trim() || running}>Send sample enquiry</button><button className="btn btn-secondary btn-lg" type="button" onClick={reset}>Reset</button></div>
+        </form>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
         <p className="sr-only">{step ? `${steps[Math.min(step, steps.length) - 1][0]}.` : 'Enter a sample enquiry to begin.'}</p>
-        <ol className="grid gap-3" aria-label="Sample enquiry timeline">
+        <ol className="demo-steps" aria-label="Sample enquiry timeline">
           {steps.map(([title, detail], index) => {
             const visible = step > index;
-            return <li key={title} className={visible ? 'grid grid-cols-[2rem_1fr] gap-3 rounded-xl border border-[var(--brand-green)] bg-white p-4 opacity-100 transition-opacity motion-reduce:transition-none' : 'grid grid-cols-[2rem_1fr] gap-3 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 opacity-50 transition-opacity motion-reduce:transition-none'}>
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--sage)] text-xs font-bold text-[var(--brand-green-dark)]">{index + 1}</span>
-              <div><h2 className="text-base font-bold text-[var(--ink)]">{title}</h2><p className="mt-1 text-sm leading-6 text-[var(--muted)]">{detail}</p>
-                {visible && index === 1 && <div className="mt-3 overflow-x-auto rounded-lg border border-[var(--line)]"><table className="w-full min-w-[320px] text-left text-xs"><thead className="bg-[var(--sage)] text-[var(--brand-green-dark)]"><tr><th className="px-3 py-2">Name</th><th className="px-3 py-2">Enquiry</th><th className="px-3 py-2">Status</th></tr></thead><tbody><tr><td className="px-3 py-2">Sample customer</td><td className="px-3 py-2">{enquiry}</td><td className="px-3 py-2">New</td></tr></tbody></table></div>}
-                {visible && index === 2 && <div className="mt-3 rounded-lg border border-[var(--line)] bg-[var(--sage)] p-3 text-sm text-[var(--ink)]"><strong>New enquiry</strong><br />Sample customer needs a reply.</div>}
-                {visible && index === 3 && <div className="mt-3 rounded-lg border border-[var(--line)] bg-[var(--sage)] p-3 text-sm text-[var(--ink)]"><strong>Tomorrow</strong><br />Follow up with Sample customer.</div>}
+            return <li key={title} className={visible ? 'is-done' : ''}>
+              <span className="journey-dot" aria-hidden>{visible ? <Check size={18} strokeWidth={3} /> : index + 1}</span>
+              <div><h2 className="t-h3">{title}</h2><p>{detail}</p>
+                {visible && index === 1 && <div className="table-wrap mt-3"><table style={{ minWidth: '18rem' }}><thead><tr><th scope="col">Name</th><th scope="col">Enquiry</th><th scope="col">Status</th></tr></thead><tbody><tr><td style={{ textAlign: 'left' }}>Sample customer</td><td style={{ textAlign: 'left' }}>{enquiry}</td><td>New</td></tr></tbody></table></div>}
+                {visible && index === 2 && <p className="demo-note"><strong>New enquiry</strong><br />Sample customer needs a reply.</p>}
+                {visible && index === 3 && <p className="demo-note"><strong>Tomorrow</strong><br />Follow up with Sample customer.</p>}
               </div>
             </li>;
           })}
         </ol>
       </div>
-      <div className="mt-10 flex flex-col gap-3 sm:flex-row"><Link className="btn btn-primary" href="/services#request-audit">Get a free audit <span aria-hidden>↗</span></Link><a className="btn btn-secondary" href={whatsappUrl("Hi Axivy, I'd like to discuss a business solution.")} target="_blank" rel="noreferrer">Ask on WhatsApp <span aria-hidden>↗</span></a></div>
     </div></section>
-  </div>;
+    <section className="band band-sage"><div className="shell final-cta">
+      <div><h2 className="t-h2 m-0 max-w-[18ch]">Want this for your business?</h2><p className="t-lead measure mt-5 mb-0">We set up a real version around how you work. Start with a free audit.</p></div>
+      <div className="cta-row"><Link className="btn btn-primary btn-lg" href="/services#request-audit">Get a free audit</Link><a className="btn btn-secondary btn-lg" href={whatsappUrl("Hi Axivy, I'd like to discuss a business solution.")} target="_blank" rel="noreferrer">Chat on WhatsApp <span aria-hidden>↗</span></a></div>
+    </div></section>
+  </>;
 }
