@@ -61,17 +61,17 @@ export default function ContactForm() {
     }
   }
 
-  return <form onSubmit={handleSubmit} onChange={() => { if (isSubmitted) setIsSubmitted(false); }} onReset={() => setIsSubmitted(false)} className="contact-form">
-    <label>Name<input name="name" required maxLength={120} autoComplete="name" placeholder="Your name" /></label>
-    <label>Business Name<input name="business" maxLength={160} autoComplete="organization" placeholder="Business name" /></label>
-    <label>WhatsApp Number<input name="phone" type="tel" maxLength={40} autoComplete="tel" placeholder="Your number" /></label>
+  return <form onSubmit={handleSubmit} onChange={() => { if (isSubmitted) setIsSubmitted(false); }} onReset={() => setIsSubmitted(false)} className="form">
+    <label>Your name<input name="name" required maxLength={120} autoComplete="name" /></label>
+    <label>Business name<input name="business" maxLength={160} autoComplete="organization" /></label>
+    <label>WhatsApp number<input name="phone" type="tel" maxLength={40} autoComplete="tel" /></label>
     <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" placeholder="you@business.com" /></label>
     <label className="span-two">What do you need help with?<select name="service" defaultValue="Not Sure">{['Website','Lead Management','CRM','WhatsApp','Automation','AI','Analytics','Custom Solution','Not Sure'].map(x=><option key={x}>{x}</option>)}</select></label>
-    <label className="span-two">Message<textarea name="message" maxLength={2000} placeholder="Tell us a little about your business and the challenge." /></label>
+    <label className="span-two">Message<textarea name="message" maxLength={2000} placeholder="Tell us a little about your business and what you want to fix." /></label>
     <input className="hp-field" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-    <button className="btn btn-primary span-two" type="submit" disabled={isSubmitting} style={{justifySelf:'start'}}>{isSubmitting ? 'Sending…' : showSentLabel ? 'Enquiry Sent ✓' : 'Send Enquiry'} <span aria-hidden>→</span></button>
-    <p className="audit-form-note span-two">We only use your details to reply to this request.</p>
-    {status && <p role="status" aria-live="polite" className={`status-message span-two ${statusType === 'error' ? 'status-message-error' : ''}`}>{status}</p>}
-    {isSubmitted && <a className="btn btn-secondary span-two" href={whatsappUrl(whatsAppMessage)} target="_blank" rel="noreferrer" style={{justifySelf:'start'}}>Continue on WhatsApp <span aria-hidden>↗</span></a>}
+    <button className="btn btn-primary btn-lg" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending…' : showSentLabel ? 'Message sent' : 'Send message'}</button>
+    <p className="form-note span-two">We only use your details to reply to this request.</p>
+    {status && <p role="status" aria-live="polite" className={`status span-two ${statusType === 'error' ? 'status-error' : ''}`}>{status}</p>}
+    {isSubmitted && <div className="span-two form-actions"><a className="btn btn-secondary" href={whatsappUrl(whatsAppMessage)} target="_blank" rel="noreferrer">Continue on WhatsApp <span aria-hidden>↗</span></a></div>}
   </form>;
 }
