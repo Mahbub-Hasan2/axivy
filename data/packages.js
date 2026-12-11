@@ -5,7 +5,7 @@ export const packages = [
     bestFor: 'Businesses with no website yet, or only an Instagram or Facebook page.',
     problem: 'Customers cannot find you or contact you easily, and enquiries disappear into chats.',
     includes: ['Professional website, 1 to 5 pages, designed for mobile phones', 'Clear pages for your services, contact details and location', 'WhatsApp button with a ready-written message on every page', 'Enquiry form that saves every lead to a Google Sheet', 'Instant email alert to you for every new enquiry', 'Greeting and away messages set up in your WhatsApp Business app', 'Basic on-page SEO and Google Search Console setup', 'A short walkthrough so you can run everything confidently'],
-    button: 'Get a free audit for Starter', auditHash: '#audit-starter', whatsappMessage: "Hi Axivy, I'm interested in the Enquiry Ready (Starter) package. Can we talk?",
+    button: 'Start with a free audit', auditHash: '#audit-starter', whatsappMessage: "Hi Axivy, I'm interested in the Enquiry Ready (Starter) package. Can we talk?",
   },
   {
     key: 'growth', label: 'Growth', name: 'Enquiry to Booking', price: 'from QAR 4,500', cadence: 'one-time, fixed price', badge: 'Recommended',
@@ -13,7 +13,7 @@ export const packages = [
     bestFor: 'Busy businesses where several people handle enquiries, or follow-ups get forgotten.',
     problem: 'Enquiries are answered late, nobody is sure who follows up, and customer details are scattered.',
     includes: ['Everything in Starter, plus:', 'HubSpot CRM set up around the way your team handles enquiries', 'Every website enquiry lands in the CRM automatically', 'Follow-up reminders so promising leads do not go cold', 'Booking or appointment request form', 'Simple monthly summary of enquiries and where they came from', 'Team walkthrough and a short written guide'],
-    button: 'Get a free audit for Growth', auditHash: '#audit-growth', whatsappMessage: "Hi Axivy, I'm interested in the Enquiry to Booking (Growth) package. Can we talk?",
+    button: 'Start with a free audit', auditHash: '#audit-growth', whatsappMessage: "Hi Axivy, I'm interested in the Enquiry to Booking (Growth) package. Can we talk?",
   },
   {
     key: 'care', label: 'Monthly Care', name: 'Monthly Care', price: 'from QAR 300', cadence: 'per month',
