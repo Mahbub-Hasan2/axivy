@@ -1,12 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Check, ChevronRight, Plus } from 'lucide-react';
+import { ArrowRight, Car, Check, Lightbulb, MessageCircle, Plus, Search, Sparkles, SprayCan } from 'lucide-react';
 import JsonLd from '../components/JsonLd';
-import { WorkCard } from '../components/WorkMocks';
 import { HeroSlip, Journey } from '../components/HomeExperience';
-import { PackageCards, packageSteps, PricingNotes } from '../components/Packages';
 import { External, Layout } from '../components/SiteShell';
-import { businessSituations, cases, solutions } from '../data/content';
 import { whatsappUrl } from '../data/contact';
 import { packages } from '../data/packages';
 import { DEFAULT_OG_IMAGE, SITE_URL } from '../lib/site';
@@ -32,160 +29,190 @@ export const metadata = {
   },
 };
 
-const price = key => packages.find(pkg => pkg.key === key)?.price.replace(/^from /, '');
+/* ---------------------------------------------------------------- styling
+   Tailwind utilities only. Shared class strings live here so the page stays consistent. */
+const container = 'mx-auto w-full max-w-6xl px-5 sm:px-8';
+const section = 'py-20 sm:py-28';
+const h2 = 'm-0 font-display text-[clamp(2rem,5vw,3.25rem)] leading-[1.02] font-bold tracking-[-0.02em] [font-variation-settings:"wdth"_90]';
+const lead = 'm-0 max-w-[34em] text-lg leading-relaxed text-ink-soft sm:text-xl';
+const btn = 'inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-7 text-base font-bold transition-colors';
+const btnPrimary = `${btn} bg-lime text-ink hover:bg-lime-hover`;
+const btnSecondary = `${btn} bg-white text-ink ring-1 ring-line-strong hover:ring-ink`;
+const textLink = 'inline-flex min-h-11 items-center gap-1.5 font-bold text-green-dark underline decoration-2 underline-offset-4 decoration-green-dark/30 hover:decoration-green-dark';
+
+/* ------------------------------------------------------------------ content */
+const defaultMessage = "Hi Axivy, I'd like to discuss a business solution.";
+const byKey = key => packages.find(pkg => pkg.key === key);
+const priceOf = key => byKey(key)?.price.replace(/^from /, '');
 
 const faqs = [
-  ['How much does it cost?', `Starter is from ${price('starter')}. Growth is from ${price('growth')}. Monthly Care is from ${price('care')} per month. After the free audit you get a fixed price in writing. You pay 50% to start and 50% when we deliver.`],
+  ['How much does it cost?', `Starter is from ${priceOf('starter')}. Growth is from ${priceOf('growth')}. Monthly Care is from ${priceOf('care')} per month. After the free audit you get a fixed price in writing. You pay 50% to start and 50% when we deliver.`],
   ['What is the free audit?', 'We look at how customers contact you today. Then we send you one page with what to fix first. There is no obligation to buy anything.'],
   ['How long does it take?', 'Most Starter projects take 1 to 2 weeks after we have your content. We agree the timeline with you before you pay.'],
-  ['Do I need the WhatsApp Business API?', 'Not for Starter or Growth. We use the free WhatsApp Business app, which is enough for most small businesses. The API only makes sense later, if you send a lot of automated messages.'],
   ['Can you work with the tools we already use?', 'Often, yes. In the audit we look at the tools you use now, then tell you what we can connect and what to keep as it is.'],
-  ['Do you only work in Doha?', 'We are based in Doha and work with businesses across Qatar. Most of the work can be done remotely, and we can meet in person when it helps.'],
 ];
 
-const industries = [['automotive', 'auto workshops and car detailing'], ['restaurants-cafes', 'restaurants and cafés'], ['cleaning-maintenance', 'cleaning and maintenance companies'], ['other-smes', 'other service businesses']]
-  .filter(([slug]) => solutions.some(solution => solution.slug === slug));
+const packageHighlights = {
+  starter: ['Mobile-friendly website, 1 to 5 pages', 'WhatsApp button with a ready-written message', 'Every enquiry saved, with an email alert'],
+  growth: ['Everything in Starter', 'HubSpot CRM set up for your team', 'Follow-up reminders and a booking form'],
+};
 
-const defaultMessage = "Hi Axivy, I'd like to discuss a business solution.";
+/* --------------------------------------------------------------- sections */
 
-function SectionHead({ id, title, children }) {
-  return <div className="mb-8 grid gap-4 md:mb-12 md:grid-cols-[1fr_.8fr] md:items-end md:gap-12">
-    <h2 id={id} className="t-h2 m-0 max-w-[16ch]">{title}</h2>
-    {children && <div className="t-lead measure m-0">{children}</div>}
+function Hero() {
+  return <section data-hero aria-labelledby="home-title" className="overflow-hidden pt-10 pb-20 sm:pt-16 sm:pb-28">
+    <div className={`${container} grid items-center gap-14 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14`}>
+      <div>
+        <h1 id="home-title" className="m-0 max-w-[12ch] font-display text-[clamp(2.75rem,8vw,5.5rem)] leading-[0.95] font-bold tracking-[-0.025em] [font-variation-settings:'wdth'_88,'opsz'_96]">
+          Make sure every customer enquiry gets answered.
+        </h1>
+        <p className={`${lead} mt-6`}>Simple websites and WhatsApp enquiry systems for small businesses in Qatar. Every message is saved, answered and followed up.</p>
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <Link href="/services#request-audit" className={btnPrimary}>Get a free audit</Link>
+          <a href={whatsappUrl(defaultMessage)} target="_blank" rel="noreferrer" className={btnSecondary}>Chat on WhatsApp <External /></a>
+        </div>
+        <ul className="m-0 mt-8 flex list-none flex-col gap-3 p-0 sm:flex-row sm:flex-wrap sm:gap-x-6" aria-label="How we work">
+          {['Founder-led', 'Free 1-page audit', 'Fixed price agreed upfront'].map(item => <li key={item} className="flex items-center gap-2.5 font-bold">
+            <span className="grid size-6 place-items-center rounded-full bg-lime text-ink"><Check size={14} strokeWidth={3} aria-hidden /></span>{item}
+          </li>)}
+        </ul>
+      </div>
+      <HeroSlip />
+    </div>
+  </section>;
+}
+
+function HowItWorks() {
+  return <section aria-labelledby="journey-title" className={`${section} bg-white`}>
+    <div className={container}>
+      <div className="mb-12 grid gap-5 md:grid-cols-2 md:items-end md:gap-12 lg:mb-16">
+        <h2 id="journey-title" className={`${h2} max-w-[14ch]`}>One enquiry, five clear steps</h2>
+        <p className={lead}>This is the system we set up for you. Nothing is left in a chat.</p>
+      </div>
+      <Journey />
+    </div>
+  </section>;
+}
+
+function PackageCard({ pkg }) {
+  const featured = Boolean(pkg.badge);
+  const amount = pkg.price.replace(/^from /, '');
+  return <article id={`home-package-${pkg.key}`} className={`relative flex flex-col rounded-[2rem] bg-white p-7 sm:p-9 ${featured ? 'ring-2 ring-lime shadow-[0_24px_60px_var(--shadow-ink)]' : 'ring-1 ring-line'}`}>
+    {featured && <span className="absolute -top-3.5 left-7 rounded-full bg-lime px-3 py-1 text-sm font-bold text-ink sm:left-9">{pkg.badge}</span>}
+    <p className="m-0 font-bold text-green-dark">{pkg.label}</p>
+    <h3 className="m-0 mt-1 font-display text-2xl font-bold tracking-tight">{pkg.name}</h3>
+    <p className="m-0 mt-6 font-display text-5xl leading-none font-bold tracking-[-0.03em] [font-variation-settings:'wdth'_88]"><span className="mb-1 block font-sans text-base font-semibold tracking-normal text-muted">from</span>{amount}</p>
+    <p className="m-0 mt-2 text-muted">{pkg.cadence}</p>
+    <ul className="m-0 mt-7 grid list-none gap-3 p-0">
+      {packageHighlights[pkg.key].map(item => <li key={item} className="grid grid-cols-[1.25rem_1fr] gap-3"><Check size={20} className="mt-0.5 text-green-dark" aria-hidden />{item}</li>)}
+    </ul>
+    <div className="mt-auto pt-9">
+      <Link href={`/services${pkg.auditHash}`} className={`${featured ? btnPrimary : btnSecondary} w-full`}>Start with a free audit</Link>
+    </div>
+  </article>;
+}
+
+function Packages() {
+  const care = byKey('care');
+  return <section aria-labelledby="packages-title" className={section}>
+    <div className={container}>
+      <div className="mb-12 grid gap-5 md:grid-cols-2 md:items-end md:gap-12 lg:mb-16">
+        <h2 id="packages-title" className={`${h2} max-w-[14ch]`}>Simple packages. Fixed prices.</h2>
+        <p className={lead}>After the free audit, you get the exact scope and price in writing. You pay 50% to start and 50% on delivery.</p>
+      </div>
+      <div className="grid gap-6 md:grid-cols-2">{['starter', 'growth'].map(key => byKey(key) && <PackageCard key={key} pkg={byKey(key)} />)}</div>
+      <div className="mt-8 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+        {care && <p className="m-0 text-lg"><strong>{care.name}</strong> keeps it all running, from {priceOf('care')} {care.cadence}.</p>}
+        <Link href="/services#compare" className={textLink}>Compare packages <ArrowRight size={18} aria-hidden /></Link>
+      </div>
+    </div>
+  </section>;
+}
+
+function StorePhone() {
+  const products = [['Floor mats', Car], ['LED lights', Lightbulb], ['Car care', SprayCan], ['Seat covers', Sparkles]];
+  return <div aria-hidden className="w-full max-w-[16rem] rounded-t-[2rem] border-[6px] border-b-0 border-ink bg-white px-3 pt-3 text-[0.8125rem] shadow-[0_-10px_40px_var(--shadow-ink)]">
+    <div className="flex items-center justify-between border-b border-line pb-2.5 font-bold"><span>Gari Qatar</span><Search size={14} /></div>
+    <div className="my-2.5 rounded-full bg-paper px-3 py-1.5 text-muted">Search accessories</div>
+    <div className="grid grid-cols-2 gap-2 pb-3">{products.map(([name, Icon]) => <div key={name} className="rounded-xl p-1.5 ring-1 ring-line">
+      <div className="grid h-16 place-items-center rounded-lg bg-sage text-green-dark"><Icon size={24} strokeWidth={1.6} /></div>
+      <b className="mt-1.5 block text-xs">{name}</b>
+      <span className="mt-1.5 flex items-center justify-center gap-1 rounded-md bg-green py-1 text-[0.6875rem] font-bold text-ink"><MessageCircle size={11} /> Order on WhatsApp</span>
+    </div>)}</div>
   </div>;
 }
 
-export default function Home() {
-  const caseBySlug = slug => cases.find(item => item[0] === slug);
-  const hasCase = slug => Boolean(caseBySlug(slug));
+function Work() {
+  return <section aria-labelledby="work-title" className={`${section} bg-white`}>
+    <div className={container}>
+      <h2 id="work-title" className={`${h2} mb-12 lg:mb-16`}>What we have built</h2>
+      <Link href="/case-studies/gari-qatar" className="group grid overflow-hidden rounded-[2rem] bg-sage ring-1 ring-line transition-shadow hover:ring-green-dark md:grid-cols-2">
+        <div className="flex flex-col justify-center p-8 sm:p-12">
+          <span className="w-fit rounded-full bg-lime px-3 py-1 text-sm font-bold text-ink">Our own store</span>
+          <h3 className="m-0 mt-5 font-display text-3xl font-bold tracking-tight sm:text-4xl">Gari Qatar</h3>
+          <p className="m-0 mt-4 max-w-[30em] text-lg text-ink-soft">Our car accessories store, where we test our systems first. Customers browse products and order on WhatsApp.</p>
+          <span className="mt-7 inline-flex items-center gap-1.5 font-bold text-green-dark">See how it works <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden /></span>
+        </div>
+        <div className="flex items-end justify-center px-8 pt-10 md:pt-14"><StorePhone /></div>
+      </Link>
+      <p className="m-0 mt-8 text-lg text-ink-soft">We also have two concepts, clearly labelled as concepts. <Link href="/case-studies" className={textLink}>See all work</Link></p>
+    </div>
+  </section>;
+}
 
+function FounderAndFaq() {
+  return <section aria-label="Founder and questions" className={section}>
+    <div className={`${container} grid gap-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20`}>
+      <div>
+        <h2 id="founder-title" className={h2}>Who&apos;s behind Axivy</h2>
+        <div className="mt-8 flex items-center gap-5">
+          <Image src="/images/munir-uddin-mahbub.jpeg" alt="Munir Uddin Mahbub, founder of Axivy" width={1101} height={1448} sizes="96px" className="size-24 rounded-full bg-white object-cover object-top ring-4 ring-lime" />
+          <div><p className="m-0 text-lg font-bold">Munir Uddin Mahbub</p><p className="m-0 text-muted">Founder, based in Doha</p></div>
+        </div>
+        <p className="m-0 mt-6 max-w-[30em] text-lg leading-relaxed text-ink-soft">I&apos;m a full-stack developer. I also run Gari Qatar, so I deal with the same WhatsApp enquiries you do. You talk to me directly, from the free audit to the handover.</p>
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <a href={whatsappUrl("Hi Munir, I'd like to talk about my business.")} target="_blank" rel="noreferrer" className={textLink}>Message Munir on WhatsApp <External /></a>
+          <Link href="/about" className={textLink}>About Axivy</Link>
+        </div>
+      </div>
+      <div>
+        <h2 id="faq-title" className={h2}>Questions</h2>
+        <div className="mt-8 border-t border-line">
+          {faqs.map(([question, answer]) => <details key={question} className="group border-b border-line">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-bold [&::-webkit-details-marker]:hidden">{question}<Plus size={22} className="shrink-0 text-green-dark transition-transform group-open:rotate-45" aria-hidden /></summary>
+            <p className="m-0 mb-5 max-w-[40em] text-ink-soft">{answer}</p>
+          </details>)}
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
+function FinalCta() {
+  return <section aria-labelledby="contact-title" className="pb-20 sm:pb-28">
+    <div className={container}>
+      <div className="on-dark grid gap-8 rounded-[2rem] bg-ink px-7 py-12 text-white sm:px-12 sm:py-16 md:grid-cols-[1fr_auto] md:items-end">
+        <div>
+          <h2 id="contact-title" className={`${h2} max-w-[16ch] text-white`}>Tell us how customers reach you today.</h2>
+          <p className="m-0 mt-5 max-w-[32em] text-lg text-on-dark-muted">We will send you a free one-page audit with what to fix first. No obligation.</p>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
+          <Link href="/services#request-audit" className={btnPrimary}>Get a free audit</Link>
+          <a href={whatsappUrl(defaultMessage)} target="_blank" rel="noreferrer" className={`${btn} text-white ring-1 ring-white/40 hover:ring-white`}>Chat on WhatsApp <External /></a>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
+export default function Home() {
   return <Layout>
     <JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }} />
-
-    {/* Hero */}
-    <section className="hero" aria-labelledby="home-title" data-hero>
-      <div className="shell hero-grid">
-        <div>
-          <h1 id="home-title" className="t-hero m-0 max-w-[12ch]">Make sure every customer enquiry gets answered.</h1>
-          <p className="t-lead measure mt-6 mb-0">Axivy builds simple websites and WhatsApp enquiry systems for small businesses in Qatar. Every message is saved, answered and followed up.</p>
-          <div className="cta-row">
-            <Link href="/services#request-audit" className="btn btn-primary btn-lg">Get a free audit</Link>
-            <a href={whatsappUrl(defaultMessage)} target="_blank" rel="noreferrer" className="btn btn-secondary btn-lg">Chat on WhatsApp <External /></a>
-          </div>
-          <ul className="trust-list" aria-label="How we work">
-            {['Founder-led', 'Free 1-page audit', 'Fixed price agreed upfront'].map(item => <li key={item}><Check aria-hidden strokeWidth={3} />{item}</li>)}
-          </ul>
-        </div>
-        <HeroSlip />
-      </div>
-    </section>
-
-    {/* Situations */}
-    <section className="band band-white" aria-labelledby="situations-title">
-      <div className="shell split">
-        <div className="split-sticky">
-          <h2 id="situations-title" className="t-h2 m-0 max-w-[14ch]">Does this sound like your business?</h2>
-          <p className="mt-5 mb-0 measure text-ink-soft">We work with {industries.map(([slug, name], index) => <span key={slug}>{index > 0 && (index === industries.length - 1 ? ' and ' : ', ')}<Link className="text-link" href={`/solutions/${slug}`}>{name}</Link></span>)}.</p>
-        </div>
-        <ul className="row-list">
-          {businessSituations.map(({ situation, fix, href }) => <li key={situation}><Link href={href} className="row-link"><div><strong>{situation}</strong><span>{fix}</span></div><ChevronRight size={22} aria-hidden /></Link></li>)}
-        </ul>
-      </div>
-    </section>
-
-    {/* Journey */}
-    <section className="band" aria-labelledby="journey-title">
-      <div className="shell">
-        <SectionHead id="journey-title" title="What happens to one enquiry">
-          <p className="m-0">This is the system we set up for you. One customer message, five clear steps, nothing left in a chat.</p>
-        </SectionHead>
-        <Journey />
-      </div>
-    </section>
-
-    {/* Packages */}
-    <section className="band band-white" aria-labelledby="packages-title">
-      <div className="shell">
-        <SectionHead id="packages-title" title="Simple packages. Fixed prices.">
-          <p className="m-0">Pick a starting point. After the free audit, you get the exact scope and price in writing.</p>
-        </SectionHead>
-        <PackageCards compact />
-        <PricingNotes />
-        <p className="mt-8 mb-0"><Link href="/services#compare" className="text-link">Compare packages and add-ons</Link></p>
-      </div>
-    </section>
-
-    {/* Work */}
-    <section className="band" aria-labelledby="work-title">
-      <div className="shell">
-        <SectionHead id="work-title" title="What we have built">
-          <p className="m-0">One store we run ourselves, and two concepts that show what we can build for you.</p>
-        </SectionHead>
-        <div className="work-grid">
-          {hasCase('gari-qatar') && <WorkCard feature slug="gari-qatar" status="Our own store" title="Gari Qatar" copy="Our car accessories store, where we test our systems first. Customers browse products and order on WhatsApp." />}
-          {hasCase('sahara') && <WorkCard slug="sahara" status="Concept" title="Sahara" copy="A website concept: clear services and one easy way to send an enquiry." />}
-          {hasCase('auto-workshop-system') && <WorkCard slug="auto-workshop-system" status="Concept" title="Auto Workshop System" copy="A concept for tracking bookings, cars and follow-ups in a workshop." />}
-        </div>
-        <p className="mt-8 mb-0 flex flex-wrap gap-x-8 gap-y-2"><Link href="/case-studies" className="text-link">See all work</Link><Link href="/demo" className="text-link">Try the live demo</Link></p>
-      </div>
-    </section>
-
-    {/* Founder */}
-    <section className="band band-sage" aria-labelledby="founder-title">
-      <div className="shell founder">
-        <div className="founder-photo"><Image src="/images/munir-uddin-mahbub.jpeg" alt="Munir Uddin Mahbub, founder of Axivy" width={1101} height={1448} sizes="(max-width: 860px) 90vw, 320px" /></div>
-        <div>
-          <h2 id="founder-title" className="t-h2 m-0">Who&apos;s behind Axivy</h2>
-          <div className="t-lead measure stack mt-6">
-            <p>I&apos;m Munir Uddin Mahbub, a full-stack developer based in Doha.</p>
-            <p>I also run Gari Qatar, a car accessories store. So I deal with the same WhatsApp enquiries you do, and I test every system there first.</p>
-            <p>You talk to me directly, from the free audit to the handover.</p>
-          </div>
-          <p className="founder-name">Munir Uddin Mahbub</p>
-          <p className="founder-role">Founder, Axivy</p>
-          <p className="mt-6 mb-0 flex flex-wrap items-center gap-x-8 gap-y-3">
-            <a className="btn btn-secondary" href={whatsappUrl("Hi Munir, I'd like to talk about my business.")} target="_blank" rel="noreferrer">Message Munir on WhatsApp <External /></a>
-            <Link href="/about" className="text-link">More about Axivy</Link>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    {/* Process */}
-    <section className="band" aria-labelledby="process-title">
-      <div className="shell">
-        <SectionHead id="process-title" title="How we work">
-          <p className="m-0">Four steps. You always know the price and the next step.</p>
-        </SectionHead>
-        <ol className="steps">
-          {packageSteps.map(([title, description], index) => <li key={title}><span className="step-n">Step {index + 1}</span><h3 className="t-h3">{title}</h3><p>{description}</p></li>)}
-        </ol>
-        <p className="mt-8 mb-0"><Link href="/process" className="text-link">See the full process</Link></p>
-      </div>
-    </section>
-
-    {/* FAQ */}
-    <section className="band band-white" aria-labelledby="faq-title">
-      <div className="shell split">
-        <div className="split-sticky"><h2 id="faq-title" className="t-h2 m-0 max-w-[12ch]">Questions owners ask</h2></div>
-        <div className="faq">
-          {faqs.map(([question, answer]) => <details key={question}><summary>{question}<Plus size={22} aria-hidden /></summary><p>{answer}</p></details>)}
-        </div>
-      </div>
-    </section>
-
-    {/* Final CTA */}
-    <section className="band band-sage" aria-labelledby="contact-title">
-      <div className="shell final-cta">
-        <div>
-          <h2 id="contact-title" className="t-h2 m-0 max-w-[18ch]">Tell us how customers reach you today.</h2>
-          <p className="t-lead measure mt-5 mb-0">We will send you a free one-page audit with what to fix first. No obligation.</p>
-        </div>
-        <div className="cta-row">
-          <Link href="/services#request-audit" className="btn btn-primary btn-lg">Get a free audit</Link>
-          <a href={whatsappUrl(defaultMessage)} target="_blank" rel="noreferrer" className="btn btn-secondary btn-lg">Chat on WhatsApp <External /></a>
-        </div>
-      </div>
-    </section>
+    <Hero />
+    <HowItWorks />
+    <Packages />
+    <Work />
+    <FounderAndFaq />
+    <FinalCta />
   </Layout>;
 }
