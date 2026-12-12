@@ -71,7 +71,7 @@ function Hero() {
           <Link href="/services#request-audit" className={btnPrimary}>Get a free audit</Link>
           <a href={whatsappUrl(defaultMessage)} target="_blank" rel="noreferrer" className={btnSecondary}>Chat on WhatsApp <External /></a>
         </div>
-        <ul className="m-0 mt-8 flex list-none flex-col gap-3 p-0 sm:flex-row sm:flex-wrap sm:gap-x-6" aria-label="How we work">
+        <ul className="m-0 mt-7 flex list-none flex-wrap gap-x-5 gap-y-2.5 p-0 sm:mt-8 sm:gap-x-6" aria-label="How we work">
           {['Founder-led', 'Free 1-page audit', 'Fixed price agreed upfront'].map(item => <li key={item} className="flex items-center gap-2.5 font-bold">
             <span className="grid size-6 place-items-center rounded-full bg-lime text-ink"><Check size={14} strokeWidth={3} aria-hidden /></span>{item}
           </li>)}
@@ -137,7 +137,7 @@ function StorePhone() {
     <div className="grid grid-cols-2 gap-2 pb-3">{products.map(([name, Icon]) => <div key={name} className="rounded-xl p-1.5 ring-1 ring-line">
       <div className="grid h-16 place-items-center rounded-lg bg-sage text-green-dark"><Icon size={24} strokeWidth={1.6} /></div>
       <b className="mt-1.5 block text-xs">{name}</b>
-      <span className="mt-1.5 flex items-center justify-center gap-1 rounded-md bg-green py-1 text-[0.6875rem] font-bold text-ink"><MessageCircle size={11} /> Order on WhatsApp</span>
+      <span className="mt-1.5 flex items-center justify-center gap-1 whitespace-nowrap rounded-md bg-green py-1 text-[0.6875rem] font-bold text-ink"><MessageCircle size={11} className="shrink-0" />WhatsApp</span>
     </div>)}</div>
   </div>;
 }
@@ -153,9 +153,9 @@ function Work() {
           <p className="m-0 mt-4 max-w-[30em] text-lg text-ink-soft">Our car accessories store, where we test our systems first. Customers browse products and order on WhatsApp.</p>
           <span className="mt-7 inline-flex items-center gap-1.5 font-bold text-green-dark">See how it works <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden /></span>
         </div>
-        <div className="flex items-end justify-center px-8 pt-10 md:pt-14"><StorePhone /></div>
+        <div className="flex max-h-72 items-start justify-center overflow-hidden px-8 pt-8 md:max-h-none md:items-end md:pt-14"><StorePhone /></div>
       </Link>
-      <p className="m-0 mt-8 text-lg text-ink-soft">We also have two concepts, clearly labelled as concepts. <Link href="/case-studies" className={textLink}>See all work</Link></p>
+      <p className="m-0 mt-8 text-lg text-ink-soft">Two more projects are concepts, and they are labelled that way. <Link href="/case-studies" className={textLink}>See all work</Link></p>
     </div>
   </section>;
 }
@@ -169,7 +169,7 @@ function FounderAndFaq() {
           <Image src="/images/munir-uddin-mahbub.jpeg" alt="Munir Uddin Mahbub, founder of Axivy" width={1101} height={1448} sizes="96px" className="size-24 rounded-full bg-white object-cover object-top ring-4 ring-lime" />
           <div><p className="m-0 text-lg font-bold">Munir Uddin Mahbub</p><p className="m-0 text-muted">Founder, based in Doha</p></div>
         </div>
-        <p className="m-0 mt-6 max-w-[30em] text-lg leading-relaxed text-ink-soft">I&apos;m a full-stack developer. I also run Gari Qatar, so I deal with the same WhatsApp enquiries you do. You talk to me directly, from the free audit to the handover.</p>
+        <p className="m-0 mt-6 max-w-[30em] text-lg leading-relaxed text-ink-soft">I&apos;m a full-stack developer. I also run Gari Qatar, a car accessories store, so I know the WhatsApp order and follow-up problems first-hand.</p>
         <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
           <a href={whatsappUrl("Hi Munir, I'd like to talk about my business.")} target="_blank" rel="noreferrer" className={textLink}>Message Munir on WhatsApp <External /></a>
           <Link href="/about" className={textLink}>About Axivy</Link>
@@ -191,14 +191,14 @@ function FounderAndFaq() {
 function FinalCta() {
   return <section aria-labelledby="contact-title" className="pb-20 sm:pb-28">
     <div className={container}>
-      <div className="on-dark grid gap-8 rounded-[2rem] bg-ink px-7 py-12 text-white sm:px-12 sm:py-16 md:grid-cols-[1fr_auto] md:items-end">
+      <div className="grid gap-8 rounded-[2rem] bg-lime px-7 py-12 text-ink sm:px-12 sm:py-16 md:grid-cols-[1fr_auto] md:items-end">
         <div>
-          <h2 id="contact-title" className={`${h2} max-w-[16ch] text-white`}>Tell us how customers reach you today.</h2>
-          <p className="m-0 mt-5 max-w-[32em] text-lg text-on-dark-muted">We will send you a free one-page audit with what to fix first. No obligation.</p>
+          <h2 id="contact-title" className={`${h2} max-w-[16ch]`}>Tell us how customers reach you today.</h2>
+          <p className="m-0 mt-5 max-w-[32em] text-lg text-ink">We will send you a free one-page audit with what to fix first. No obligation.</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
-          <Link href="/services#request-audit" className={btnPrimary}>Get a free audit</Link>
-          <a href={whatsappUrl(defaultMessage)} target="_blank" rel="noreferrer" className={`${btn} text-white ring-1 ring-white/40 hover:ring-white`}>Chat on WhatsApp <External /></a>
+          <Link href="/services#request-audit" className={`${btn} bg-ink text-white hover:bg-ink-soft focus-visible:outline-ink`}>Get a free audit</Link>
+          <a href={whatsappUrl(defaultMessage)} target="_blank" rel="noreferrer" className={`${btn} bg-white text-ink ring-1 ring-ink/15 hover:ring-ink focus-visible:outline-ink`}>Chat on WhatsApp <External /></a>
         </div>
       </div>
     </div>
